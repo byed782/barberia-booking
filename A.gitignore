@@ -1,0 +1,15 @@
+# Sistema operativo macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Variables de entorno y credenciales
+.env
+.env.local
+
+# Dependencias (se instalarán después según el stack)
+node_modules/
+vendor/
+
+# Configuración local del editor
+.vscode/

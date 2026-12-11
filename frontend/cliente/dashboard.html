@@ -3,34 +3,158 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel de cliente | Barbería Est. 2024</title>
-  <link rel="stylesheet" href="../css/styles.css" />
+  <title>Reservar Cita | Barbería Est. 2024</title>
+  <link rel="stylesheet" href="../css/cliente.css" />
 </head>
 <body>
-  <main class="auth-card" style="text-align: center;">
-    <header class="auth-header">
-      <h1 id="welcomeTitle">Bienvenido</h1>
-      <p id="roleBadge">Cargando sesión...</p>
-    </header>
-    <button id="logoutBtn" class="btn btn-secondary">Cerrar sesión</button>
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="18" r="3" />
+          <line x1="8.12" y1="15.88" x2="18" y2="4" />
+          <line x1="15.88" y1="15.88" x2="6" y2="4" />
+        </svg>
+        <span>BARBERÍA</span>
+      </div>
+      <div class="topbar-user">
+        <span class="user-greeting">Hola, <strong id="userName">Cliente</strong></span>
+        <button type="button" id="logoutBtn" class="btn-outline-sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-target="tabAgendar">Agendar cita</button>
+      <button type="button" class="tab-btn" data-target="tabMisCitas">Mis citas</button>
+    </div>
+
+    <!-- PESTAÑA 1: FLUJO DE RESERVA -->
+    <section id="tabAgendar" class="tab-panel active">
+      <div id="bookingAlert" class="alert" role="alert"></div>
+
+      <div class="booking-layout">
+        <div>
+          <!-- Paso 1 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">1</span>
+              <h2>Elige tu barbero</h2>
+            </div>
+            <div id="barberosGrid" class="options-grid">
+              <p class="empty-hint">Cargando barberos...</p>
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">2</span>
+              <h2>Selecciona el servicio</h2>
+            </div>
+            <div id="serviciosGrid" class="options-grid">
+              <p class="empty-hint">Cargando servicios...</p>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">3</span>
+              <h2>Fecha y horario disponible</h2>
+            </div>
+            <div class="date-row">
+              <label for="fechaInput">Selecciona el día de tu cita</label>
+              <input type="date" id="fechaInput" class="date-input" />
+            </div>
+            <div id="slotsContainer">
+              <p class="empty-hint">Selecciona barbero, servicio y fecha para ver los horarios disponibles.</p>
+            </div>
+          </div>
+
+          <!-- Paso 4 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">4</span>
+              <h2>Método de pago y notas</h2>
+            </div>
+            <div class="options-grid" style="margin-bottom: 1rem;">
+              <button type="button" class="option-card selected" data-payment="efectivo">
+                <div class="option-title">Efectivo con el barbero</div>
+                <div class="option-subtitle">Reserva ahora y paga directamente en sucursal al terminar tu corte.</div>
+              </button>
+              <button type="button" class="option-card" data-payment="linea">
+                <div class="option-title">Pagar en línea</div>
+                <div class="option-subtitle">Pago seguro con tarjeta desde la página y confirmación inmediata.</div>
+              </button>
+            </div>
+            <textarea id="notasInput" class="notes-input" placeholder="Notas opcionales para tu barbero (ej. degradado medio, solo tijera arriba)..."></textarea>
+          </div>
+        </div>
+
+        <!-- Resumen lateral -->
+        <aside class="summary-card">
+          <h3>Resumen de tu cita</h3>
+          <div class="summary-row">
+            <span>Barbero</span>
+            <span id="sumBarbero">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Servicio</span>
+            <span id="sumServicio">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Fecha</span>
+            <span id="sumFecha">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Horario</span>
+            <span id="sumHora">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Método de pago</span>
+            <span id="sumPago">Efectivo en barbería</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="sumTotal">$0.00 MXN</span>
+          </div>
+          <button type="button" id="confirmBookingBtn" class="btn-confirm" disabled>Confirmar cita</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: HISTORIAL DE CITAS -->
+    <section id="tabMisCitas" class="tab-panel">
+      <div id="misCitasList" class="appointments-list"></div>
+    </section>
   </main>
 
-  <script>
-    const token = localStorage.getItem('barberia_token');
-    const user = JSON.parse(localStorage.getItem('barberia_user') || 'null');
+  <!-- Modal de Pago en Línea (Checkout Sandbox) -->
+  <div id="paymentModal" class="modal-backdrop" role="dialog" aria-modal="true">
+    <div class="modal-box">
+      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+        <h2 style="font-size: 1.15rem; font-weight: 500;">Pago en línea</h2>
+        <button type="button" id="closePaymentModal" style="background:none;border:none;color:#9ca3af;font-size:1.5rem;cursor:pointer;">&times;</button>
+      </div>
+      <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 1rem;">
+        Total a cobrar: <strong id="modalPayAmount" style="color: #fff;">$0.00 MXN</strong>
+      </p>
+      <div id="payModalAlert" class="alert" role="alert"></div>
+      <form id="onlinePayForm" novalidate>
+        <input type="text" id="cardHolder" class="card-field" placeholder="Nombre del titular" autocomplete="cc-name" required />
+        <input type="text" id="cardNumber" class="card-field" placeholder="0000 0000 0000 0000 (16 dígitos)" inputmode="numeric" maxlength="19" autocomplete="cc-number" required />
+        <div class="card-row">
+          <input type="text" id="cardExpiry" class="card-field" placeholder="MM/AA" inputmode="numeric" maxlength="5" autocomplete="cc-exp" required />
+          <input type="password" id="cardCvv" class="card-field" placeholder="CVV (3 dígitos)" inputmode="numeric" maxlength="3" autocomplete="cc-csc" required />
+        </div>
+        <button type="submit" class="btn-confirm" style="margin-top: 0.4rem;">Pagar y confirmar cita</button>
+      </form>
+    </div>
+  </div>
 
-    if (!token || !user) {
-      window.location.href = '../index.html';
-    } else {
-      document.getElementById('welcomeTitle').textContent = `Hola, ${user.nombre}`;
-      document.getElementById('roleBadge').textContent = `Sesión iniciada como ${user.rol.toUpperCase()}`;
-    }
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      localStorage.removeItem('barberia_token');
-      localStorage.removeItem('barberia_user');
-      window.location.href = '../index.html';
-    });
-  </script>
+  <script type="module" src="../js/cliente.js"></script>
 </body>
 </html>

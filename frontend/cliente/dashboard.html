@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Panel de cliente | Barbería Est. 2024</title>
+  <link rel="stylesheet" href="../css/styles.css" />
+</head>
+<body>
+  <main class="auth-card" style="text-align: center;">
+    <header class="auth-header">
+      <h1 id="welcomeTitle">Bienvenido</h1>
+      <p id="roleBadge">Cargando sesión...</p>
+    </header>
+    <button id="logoutBtn" class="btn btn-secondary">Cerrar sesión</button>
+  </main>
+
+  <script>
+    const token = localStorage.getItem('barberia_token');
+    const user = JSON.parse(localStorage.getItem('barberia_user') || 'null');
+
+    if (!token || !user) {
+      window.location.href = '../index.html';
+    } else {
+      document.getElementById('welcomeTitle').textContent = `Hola, ${user.nombre}`;
+      document.getElementById('roleBadge').textContent = `Sesión iniciada como ${user.rol.toUpperCase()}`;
+    }
+
+    document.getElementById('logoutBtn').addEventListener('click', () => {
+      localStorage.removeItem('barberia_token');
+      localStorage.removeItem('barberia_user');
+      window.location.href = '../index.html';
+    });
+  </script>
+</body>
+</html>

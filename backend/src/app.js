@@ -1,29 +1,34 @@
 import express from 'express';
 import cors from 'cors';
 import helmet from 'helmet';
+import { rateLimit } from 'express-rate-limit';
+import { env, isProduction } from './config/env.js';
+import pool from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import citasRoutes from './routes/citas.routes.js';
+import { notFound, errorHandler } from './middlewares/error.middleware.js';
 
 const app = express();
+
+// Detrás de un proxy/balanceador (Render, Nginx, etc.) hay que indicarlo para ver la IP real
+app.set('trust proxy', env.TRUST_PROXY);
+app.disable('x-powered-by');
 
 // Cabeceras de seguridad HTTP
 app.use(helmet());
 
-// Permitir peticiones solo desde los orígenes autorizados del frontend
-const allowedOrigins = [
-  'http://127.0.0.1:5500',
-  'http://localhost:5500',
-  process.env.FRONTEND_URL
-].filter(Boolean);
+// Orígenes permitidos: FRONTEND_URL + CORS_ORIGINS (+ Live Server solo fuera de producción)
+const allowedOrigins = new Set([
+  env.FRONTEND_URL,
+  ...env.CORS_ORIGINS.split(',').map((o) => o.trim()).filter(Boolean),
+  ...(isProduction ? [] : ['http://127.0.0.1:5500', 'http://localhost:5500'])
+]);
 
 app.use(
   cors({
     origin: (origin, callback) => {
-      if (!origin || allowedOrigins.includes(origin)) {
-        callback(null, true);
-      } else {
-        callback(new Error('Origen no autorizado por política CORS'));
-      }
+      if (!origin || allowedOrigins.has(origin)) return callback(null, true);
+      return callback(new Error('CORS_NO_PERMITIDO'));
     },
     methods: ['GET', 'POST', 'PATCH', 'DELETE'],
     allowedHeaders: ['Content-Type', 'Authorization']
@@ -33,11 +38,31 @@ app.use(
 // Límite de payload para evitar saturación de memoria
 app.use(express.json({ limit: '10kb' }));
 
-app.get('/api/health', (_req, res) => {
-  res.json({ status: 'ok', service: 'Barberia API' });
+// Límite general de la API (los endpoints de auth tienen límites más estrictos)
+app.use(
+  '/api',
+  rateLimit({
+    windowMs: 15 * 60 * 1000,
+    limit: 300,
+    standardHeaders: true,
+    legacyHeaders: false,
+    message: { message: 'Demasiadas solicitudes. Intenta más tarde.' }
+  })
+);
+
+app.get('/api/health', async (_req, res) => {
+  try {
+    await pool.query('SELECT 1');
+    res.json({ status: 'ok', service: 'Barberia API', db: 'ok' });
+  } catch {
+    res.status(503).json({ status: 'degraded', service: 'Barberia API', db: 'error' });
+  }
 });
 
 app.use('/api/auth', authRoutes);
 app.use('/api/citas', citasRoutes);
+
+app.use(notFound);
+app.use(errorHandler);
 
 export default app;

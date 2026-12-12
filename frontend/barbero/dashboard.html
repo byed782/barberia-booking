@@ -3,27 +3,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Panel de barbero | Barbería Est. 2024</title>
+  <title>Panel de Barbero | Barbería Est. 2024</title>
   <link rel="stylesheet" href="../css/styles.css" />
 </head>
-<body>
+<body style="visibility: hidden;">
   <main class="auth-card" style="text-align: center;">
     <header class="auth-header">
-      <h1 id="welcomeTitle">Bienvenido</h1>
-      <p id="roleBadge">Cargando sesión...</p>
+      <h1 id="welcomeTitle">Panel de Barbero</h1>
+      <p id="roleBadge">Verificando credenciales...</p>
     </header>
-    <button id="logoutBtn" class="btn btn-secondary">Cerrar sesión</button>
+    <button type="button" id="logoutBtn" class="btn btn-secondary">Cerrar sesión</button>
   </main>
 
-  <script>
-    const token = localStorage.getItem('barberia_token');
-    const user = JSON.parse(localStorage.getItem('barberia_user') || 'null');
+  <script type="module">
+    import { protegerRuta } from '../js/guard.js';
 
-    if (!token || !user) {
-      window.location.href = '../index.html';
-    } else {
+    // Consulta al servidor si el token es válido y si el rol es barbero o admin
+    const user = await protegerRuta(['barbero', 'admin']);
+
+    if (user) {
       document.getElementById('welcomeTitle').textContent = `Hola, ${user.nombre}`;
-      document.getElementById('roleBadge').textContent = `Sesión iniciada como ${user.rol.toUpperCase()}`;
+      document.getElementById('roleBadge').textContent = `Sesión verificada como ${user.rol.toUpperCase()}`;
     }
 
     document.getElementById('logoutBtn').addEventListener('click', () => {

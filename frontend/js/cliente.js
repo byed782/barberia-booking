@@ -1,12 +1,11 @@
-import { API_BASE_URL } from './config.js';
+import { API_BASE_URL, escapeHTML } from './config.js';
+import { protegerRuta } from './guard.js';
+
+// Verifica el token y rol real en MySQL antes de mostrar la interfaz
+const user = await protegerRuta(['cliente']);
+if (!user) throw new Error('Acceso denegado');
 
 const token = localStorage.getItem('barberia_token');
-const user = JSON.parse(localStorage.getItem('barberia_user') || 'null');
-
-if (!token || !user || user.rol !== 'cliente') {
-  window.location.href = '../index.html';
-}
-
 document.getElementById('userName').textContent = user.nombre;
 
 document.getElementById('logoutBtn').addEventListener('click', () => {
@@ -117,18 +116,18 @@ const renderBarberos = () => {
 
   container.innerHTML = state.barberos
     .map((b) => {
-      const iniciales = `${b.nombre[0]}${b.apellidos[0]}`.toUpperCase();
+      const iniciales = escapeHTML(`${b.nombre[0]}${b.apellidos[0]}`.toUpperCase());
       const isSelected = state.barbero?.id_barbero === b.id_barbero;
       return `
         <button type="button" class="option-card ${isSelected ? 'selected' : ''}" data-barbero-id="${b.id_barbero}">
           <div class="barber-top">
             <div class="barber-avatar">${iniciales}</div>
             <div>
-              <div class="option-title">${b.nombre} ${b.apellidos}</div>
-              <div class="option-subtitle">${b.especialidad || 'Barbero profesional'}</div>
+              <div class="option-title">${escapeHTML(b.nombre)} ${escapeHTML(b.apellidos)}</div>
+              <div class="option-subtitle">${escapeHTML(b.especialidad || 'Barbero profesional')}</div>
             </div>
           </div>
-          <div class="option-subtitle">${b.biografia || ''}</div>
+          <div class="option-subtitle">${escapeHTML(b.biografia || '')}</div>
         </button>
       `;
     })
@@ -158,10 +157,10 @@ const renderServicios = () => {
       const isSelected = state.servicio?.id_servicio === s.id_servicio;
       return `
         <button type="button" class="option-card ${isSelected ? 'selected' : ''}" data-servicio-id="${s.id_servicio}">
-          <div class="option-title">${s.nombre}</div>
-          <div class="option-subtitle">${s.descripcion || ''}</div>
+          <div class="option-title">${escapeHTML(s.nombre)}</div>
+          <div class="option-subtitle">${escapeHTML(s.descripcion || '')}</div>
           <div class="service-meta">
-            <span>${s.duracion_minutos} min</span>
+            <span>${Number(s.duracion_minutos)} min</span>
             <span class="service-price">$${Number(s.precio).toFixed(2)}</span>
           </div>
         </button>
@@ -213,12 +212,12 @@ const consultarDisponibilidad = async () => {
     const data = await res.json();
 
     if (!res.ok) {
-      slotsContainer.innerHTML = `<p class="empty-hint">${data.message}</p>`;
+      slotsContainer.innerHTML = `<p class="empty-hint">${escapeHTML(data.message)}</p>`;
       return;
     }
 
     if (!data.disponibles || data.disponibles.length === 0) {
-      slotsContainer.innerHTML = `<p class="empty-hint">${data.mensaje || 'Sin horarios disponibles.'}</p>`;
+      slotsContainer.innerHTML = `<p class="empty-hint">${escapeHTML(data.mensaje || 'Sin horarios disponibles.')}</p>`;
       return;
     }
 
@@ -229,8 +228,8 @@ const consultarDisponibilidad = async () => {
             (slot) => `
           <button type="button" class="slot-btn ${
             state.slot?.hora_inicio === slot.hora_inicio ? 'selected' : ''
-          }" data-inicio="${slot.hora_inicio}">
-            ${slot.etiqueta}
+          }" data-inicio="${escapeHTML(slot.hora_inicio)}">
+            ${escapeHTML(slot.etiqueta)}
           </button>
         `
           )
@@ -420,28 +419,28 @@ const cargarMisCitas = async () => {
 
     listEl.innerHTML = data.citas
       .map((c) => {
-        const fechaLimpia = c.fecha.split('T')[0];
-        const horaTexto = `${c.hora_inicio.slice(0, 5)} - ${c.hora_fin.slice(0, 5)}`;
+        const fechaLimpia = escapeHTML(c.fecha.split('T')[0]);
+        const horaTexto = escapeHTML(`${c.hora_inicio.slice(0, 5)} - ${c.hora_fin.slice(0, 5)}`);
         const puedeCancelar = ['pendiente', 'confirmada'].includes(c.estado_cita);
 
         return `
           <div class="appointment-item">
             <div>
-              <div class="option-title">${c.servicio_nombre} con ${c.barbero_nombre} ${c.barbero_apellidos}</div>
+              <div class="option-title">${escapeHTML(c.servicio_nombre)} con ${escapeHTML(c.barbero_nombre)} ${escapeHTML(c.barbero_apellidos)}</div>
               <div class="option-subtitle" style="margin-top: 0.25rem;">
                 Fecha: <strong>${fechaLimpia}</strong> · Horario: <strong>${horaTexto}</strong>
               </div>
               <div class="option-subtitle" style="margin-top: 0.2rem;">
                 Total: $${Number(c.monto).toFixed(2)} MXN · Pago: ${
-                  c.metodo_pago === 'linea' ? `En línea (${c.estado_pago})` : 'Efectivo en barbería'
+                  c.metodo_pago === 'linea' ? `En línea (${escapeHTML(c.estado_pago)})` : 'Efectivo en barbería'
                 }
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span class="badge badge-${c.estado_cita}">${c.estado_cita}</span>
+              <span class="badge badge-${escapeHTML(c.estado_cita)}">${escapeHTML(c.estado_cita)}</span>
               ${
                 puedeCancelar
-                  ? `<button type="button" class="btn-outline-sm" data-cancel-id="${c.id_cita}">Cancelar</button>`
+                  ? `<button type="button" class="btn-outline-sm" data-cancel-id="${Number(c.id_cita)}">Cancelar</button>`
                   : ''
               }
             </div>

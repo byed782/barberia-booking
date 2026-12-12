@@ -205,3 +205,42 @@ export const resetPassword = async (req, res) => {
     return res.status(500).json({ message: 'Error al restablecer la contraseña.' });
   }
 };
+
+// 6. Verificar sesión activa y rol real en base de datos
+export const getMe = async (req, res) => {
+  try {
+    const [rows] = await pool.query(
+      'SELECT id_usuario, nombre, apellidos, email, rol, email_verificado FROM usuarios WHERE id_usuario = ?',
+      [req.user.id_usuario]
+    );
+
+    if (rows.length === 0 || !rows[0].email_verificado) {
+      return res.status(401).json({ message: 'Sesión inválida o cuenta no verificada.' });
+    }
+
+    const usuario = rows[0];
+    let idBarbero = null;
+
+    if (usuario.rol === 'barbero') {
+      const [barberoRows] = await pool.query(
+        'SELECT id_barbero FROM barberos WHERE id_usuario = ? AND activo = 1',
+        [usuario.id_usuario]
+      );
+      idBarbero = barberoRows[0]?.id_barbero || null;
+    }
+
+    return res.json({
+      usuario: {
+        id_usuario: usuario.id_usuario,
+        nombre: usuario.nombre,
+        apellidos: usuario.apellidos,
+        email: usuario.email,
+        rol: usuario.rol,
+        id_barbero: idBarbero
+      }
+    });
+  } catch (error) {
+    console.error('Error en getMe:', error);
+    return res.status(500).json({ message: 'Error al validar la sesión.' });
+  }
+};

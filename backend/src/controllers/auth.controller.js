@@ -2,26 +2,27 @@ import crypto from 'crypto';
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
 import pool from '../config/db.js';
+import { env } from '../config/env.js';
 import {
   enviarCorreoVerificacion,
   enviarCorreoRecuperacion
 } from '../services/email.service.js';
 
-// 1. Registro de cliente con token de verificación
-export const register = async (req, res) => {
-  try {
-    const { nombre, apellidos, email, telefono, password } = req.body;
+const BCRYPT_COST = 12;
+// Hash de relleno: se compara aunque el correo no exista para no revelar usuarios por tiempo de respuesta
+const DUMMY_HASH = bcrypt.hashSync('relleno-para-igualar-tiempos', BCRYPT_COST);
 
-    if (!nombre || !apellidos || !email || !password) {
-      return res.status(400).json({ message: 'Todos los campos obligatorios deben completarse.' });
-    }
+// 1. Registro de cliente con token de verificación
+export const register = async (req, res, next) => {
+  try {
+    const { nombre, apellidos, email, telefono, password } = req.valid.body;
 
     const [existing] = await pool.query('SELECT id_usuario FROM usuarios WHERE email = ?', [email]);
     if (existing.length > 0) {
       return res.status(409).json({ message: 'Este correo electrónico ya está registrado.' });
     }
 
-    const passwordHash = await bcrypt.hash(password, 10);
+    const passwordHash = await bcrypt.hash(password, BCRYPT_COST);
     const tokenVerificacion = crypto.randomBytes(32).toString('hex');
 
     await pool.query(
@@ -36,15 +37,14 @@ export const register = async (req, res) => {
       message: 'Cuenta creada. Revisa tu correo electrónico para verificarla antes de iniciar sesión.'
     });
   } catch (error) {
-    console.error('Error en register:', error);
-    return res.status(500).json({ message: 'Error interno al registrar el usuario.' });
+    return next(error);
   }
 };
 
 // 2. Verificación de correo electrónico
-export const verifyEmail = async (req, res) => {
+export const verifyEmail = async (req, res, next) => {
   try {
-    const { token } = req.params;
+    const { token } = req.valid.params;
 
     const [rows] = await pool.query(
       'SELECT id_usuario FROM usuarios WHERE token_verificacion = ?',
@@ -62,19 +62,14 @@ export const verifyEmail = async (req, res) => {
 
     return res.json({ message: 'Correo verificado correctamente. Ya puedes iniciar sesión.' });
   } catch (error) {
-    console.error('Error en verifyEmail:', error);
-    return res.status(500).json({ message: 'Error al verificar el correo.' });
+    return next(error);
   }
 };
 
 // 3. Inicio de sesión unificado (Cliente, Barbero o Admin)
-export const login = async (req, res) => {
+export const login = async (req, res, next) => {
   try {
-    const { email, password } = req.body;
-
-    if (!email || !password) {
-      return res.status(400).json({ message: 'Ingresa correo electrónico y contraseña.' });
-    }
+    const { email, password } = req.valid.body;
 
     const [rows] = await pool.query(
       `SELECT id_usuario, nombre, apellidos, email, password_hash, rol, email_verificado
@@ -83,6 +78,7 @@ export const login = async (req, res) => {
     );
 
     if (rows.length === 0) {
+      await bcrypt.compare(password, DUMMY_HASH);
       return res.status(401).json({ message: 'Credenciales incorrectas.' });
     }
 
@@ -115,8 +111,9 @@ export const login = async (req, res) => {
       id_barbero: idBarbero
     };
 
-    const token = jwt.sign(payload, process.env.JWT_SECRET, {
-      expiresIn: process.env.JWT_EXPIRES_IN || '8h'
+    const token = jwt.sign(payload, env.JWT_SECRET, {
+      algorithm: 'HS256',
+      expiresIn: env.JWT_EXPIRES_IN
     });
 
     return res.json({
@@ -132,15 +129,14 @@ export const login = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error en login:', error);
-    return res.status(500).json({ message: 'Error interno al iniciar sesión.' });
+    return next(error);
   }
 };
 
 // 4. Solicitar recuperación de contraseña
-export const forgotPassword = async (req, res) => {
+export const forgotPassword = async (req, res, next) => {
   try {
-    const { email } = req.body;
+    const { email } = req.valid.body;
     const [rows] = await pool.query(
       'SELECT id_usuario, nombre FROM usuarios WHERE email = ?',
       [email]
@@ -167,19 +163,14 @@ export const forgotPassword = async (req, res) => {
       message: 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.'
     });
   } catch (error) {
-    console.error('Error en forgotPassword:', error);
-    return res.status(500).json({ message: 'Error al procesar la solicitud.' });
+    return next(error);
   }
 };
 
 // 5. Guardar nueva contraseña con token válido
-export const resetPassword = async (req, res) => {
+export const resetPassword = async (req, res, next) => {
   try {
-    const { token, newPassword } = req.body;
-
-    if (!token || !newPassword || newPassword.length < 6) {
-      return res.status(400).json({ message: 'Token inválido o contraseña menor a 6 caracteres.' });
-    }
+    const { token, newPassword } = req.valid.body;
 
     const [rows] = await pool.query(
       'SELECT id_usuario FROM usuarios WHERE token_recuperacion = ? AND expiracion_token > NOW()',
@@ -190,7 +181,7 @@ export const resetPassword = async (req, res) => {
       return res.status(400).json({ message: 'El enlace de recuperación es inválido o ha expirado.' });
     }
 
-    const passwordHash = await bcrypt.hash(newPassword, 10);
+    const passwordHash = await bcrypt.hash(newPassword, BCRYPT_COST);
 
     await pool.query(
       `UPDATE usuarios
@@ -201,13 +192,12 @@ export const resetPassword = async (req, res) => {
 
     return res.json({ message: 'Contraseña actualizada correctamente.' });
   } catch (error) {
-    console.error('Error en resetPassword:', error);
-    return res.status(500).json({ message: 'Error al restablecer la contraseña.' });
+    return next(error);
   }
 };
 
 // 6. Verificar sesión activa y rol real en base de datos
-export const getMe = async (req, res) => {
+export const getMe = async (req, res, next) => {
   try {
     const [rows] = await pool.query(
       'SELECT id_usuario, nombre, apellidos, email, rol, email_verificado FROM usuarios WHERE id_usuario = ?',
@@ -240,7 +230,6 @@ export const getMe = async (req, res) => {
       }
     });
   } catch (error) {
-    console.error('Error en getMe:', error);
-    return res.status(500).json({ message: 'Error al validar la sesión.' });
+    return next(error);
   }
 };

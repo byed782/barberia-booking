@@ -1,18 +1,21 @@
 import mysql from 'mysql2/promise';
-import dotenv from 'dotenv';
-
-dotenv.config();
+import { env, isProduction } from './env.js';
 
 const pool = mysql.createPool({
-  host: process.env.DB_HOST,
-  port: Number(process.env.DB_PORT) || 3306,
-  user: process.env.DB_USER,
-  password: process.env.DB_PASSWORD,
-  database: process.env.DB_NAME,
+  host: env.DB_HOST,
+  port: env.DB_PORT,
+  user: env.DB_USER,
+  password: env.DB_PASSWORD,
+  database: env.DB_NAME,
   waitForConnections: true,
   connectionLimit: 10,
   queueLimit: 0,
-  allowPublicKeyRetrieval: true
+  // Fechas (DATE) como texto 'YYYY-MM-DD' para evitar corrimientos por zona horaria
+  dateStrings: ['DATE'],
+  // Los instantes (fecha_pago, etc.) se guardan siempre en UTC
+  timezone: 'Z',
+  // Solo para desarrollo con MySQL 8+ sin SSL
+  allowPublicKeyRetrieval: !isProduction
 });
 
 export default pool;

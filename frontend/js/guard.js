@@ -4,7 +4,7 @@ export const protegerRuta = async (rolesPermitidos = []) => {
   const token = localStorage.getItem('barberia_token');
 
   if (!token) {
-    window.location.replace('../index.html');
+    window.location.replace('../login.html');
     return null;
   }
 
@@ -18,7 +18,7 @@ export const protegerRuta = async (rolesPermitidos = []) => {
     if (!res.ok) {
       localStorage.removeItem('barberia_token');
       localStorage.removeItem('barberia_user');
-      window.location.replace('../index.html');
+      window.location.replace('../login.html');
       return null;
     }
 
@@ -41,7 +41,7 @@ export const protegerRuta = async (rolesPermitidos = []) => {
     document.body.style.visibility = 'visible';
     return usuario;
   } catch {
-    window.location.replace('../index.html');
+    window.location.replace('../login.html');
     return null;
   }
 };

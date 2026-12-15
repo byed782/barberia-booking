@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Panel de Barbero | Barbería Est. 2024</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12110f" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="../css/styles.css" />
 </head>
 <body style="visibility: hidden;">
@@ -15,22 +23,7 @@
     <button type="button" id="logoutBtn" class="btn btn-secondary">Cerrar sesión</button>
   </main>
 
-  <script type="module">
-    import { protegerRuta } from '../js/guard.js';
-
-    // Consulta al servidor si el token es válido y si el rol es barbero o admin
-    const user = await protegerRuta(['barbero', 'admin']);
-
-    if (user) {
-      document.getElementById('welcomeTitle').textContent = `Hola, ${user.nombre}`;
-      document.getElementById('roleBadge').textContent = `Sesión verificada como ${user.rol.toUpperCase()}`;
-    }
-
-    document.getElementById('logoutBtn').addEventListener('click', () => {
-      localStorage.removeItem('barberia_token');
-      localStorage.removeItem('barberia_user');
-      window.location.href = '../index.html';
-    });
-  </script>
+  <script type="module" src="../js/consent.js"></script>
+  <script type="module" src="../js/barbero.js"></script>
 </body>
 </html>

@@ -1,16 +1,28 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Iniciar sesión | Barbería Est. 2024</title>
-  <link rel="stylesheet" href="./css/styles.css" />
+  <title>Inicia sesión para reservar | Barbería Est. 2024</title>
+  <meta name="description" content="Inicia sesión en tu cuenta de Barbería Est. 2024 para reservar o consultar tus citas." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#12110f" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/css/styles.css" />
 </head>
 <body>
+  <a class="volver-inicio" href="/">Volver al inicio</a>
   <main class="auth-card">
     <div class="brand">
       <!-- Icono de tijeras minimalista -->
-      <svg class="brand-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+      <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
         <circle cx="6" cy="18" r="3" />
         <circle cx="18" cy="18" r="3" />
         <line x1="8.12" y1="15.88" x2="18" y2="4" />
@@ -22,15 +34,16 @@
 
     <header class="auth-header">
       <h1>Iniciar sesión</h1>
-      <p>Accede a tu cuenta y gestiona tus citas</p>
+      <p>Entra a tu cuenta para reservar o ver tus citas</p>
     </header>
 
     <div id="loginAlert" class="alert" role="alert"></div>
 
     <form id="loginForm" novalidate>
+      <label class="sr-only" for="email">Correo electrónico</label>
       <div class="form-group">
         <div class="input-wrapper">
-          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <rect width="20" height="16" x="2" y="4" rx="2" />
             <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
           </svg>
@@ -40,10 +53,11 @@
 
       <div class="form-group">
         <div class="input-wrapper">
-          <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
             <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
             <path d="M7 11V7a5 5 0 0 1 10 0v4" />
           </svg>
+          <label class="sr-only" for="password">Contraseña</label>
           <input type="password" id="password" placeholder="Contraseña" required autocomplete="current-password" />
           <button type="button" class="toggle-password" data-toggle-password aria-label="Mostrar u ocultar contraseña">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
@@ -71,26 +85,33 @@
 
     <div class="divider">¿No tienes una cuenta?</div>
 
-    <a href="./register.html" class="btn btn-secondary">Registrarse</a>
+    <a href="/register.html" class="btn btn-secondary">Crear cuenta</a>
   </main>
 
   <!-- Modal para recuperar contraseña -->
-  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true">
+  <div id="forgotModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="forgotTitle">
     <div class="modal-box">
       <div class="modal-header">
-        <h2>Recuperar contraseña</h2>
+        <h2 id="forgotTitle">Recuperar contraseña</h2>
         <button type="button" id="closeForgotModal" class="modal-close" aria-label="Cerrar">&times;</button>
       </div>
       <p class="modal-desc">Ingresa tu correo electrónico registrado y te enviaremos un enlace para restablecer tu contraseña.</p>
       <div id="forgotAlert" class="alert" role="alert"></div>
       <form id="forgotForm">
+        <!-- Antispam: campo trampa invisible para personas; los bots suelen rellenarlo -->
+      <div class="hp" aria-hidden="true">
+        <label for="forgotWebsite">No llenes este campo</label>
+        <input type="text" id="forgotWebsite" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
         <div class="form-group">
           <div class="input-wrapper">
-            <svg class="input-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
               <rect width="20" height="16" x="2" y="4" rx="2" />
               <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
             </svg>
-            <input type="email" id="forgotEmail" placeholder="Correo electrónico" required />
+            <label class="sr-only" for="forgotEmail">Correo electrónico</label>
+            <input type="email" id="forgotEmail" placeholder="Correo electrónico" required autocomplete="email" />
           </div>
         </div>
         <button type="submit" id="forgotBtn" class="btn btn-primary">Enviar enlace</button>
@@ -98,6 +119,7 @@
     </div>
   </div>
 
-  <script type="module" src="./js/auth.js"></script>
+  <script type="module" src="/js/consent.js"></script>
+  <script type="module" src="/js/auth.js"></script>
 </body>
 </html>

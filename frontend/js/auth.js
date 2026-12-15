@@ -1,4 +1,28 @@
 import { API_BASE_URL } from './config.js';
+import { SITE } from './site-config.js';
+import { track } from './consent.js';
+
+// Antispam: momento en que se cargó el formulario (el servidor rechaza envíos en menos de 3 s)
+const formCargadoEn = Date.now();
+const antispam = (form) => ({
+  website: form.querySelector('input[name="website"]')?.value || '',
+  form_ts: formCargadoEn,
+  turnstile_token: form.querySelector('input[name="cf-turnstile-response"]')?.value || undefined
+});
+
+// Cloudflare Turnstile opcional: solo se carga si hay clave configurada
+const turnstileBox = document.getElementById('turnstileBox');
+if (SITE.turnstileSiteKey && turnstileBox) {
+  turnstileBox.className = 'cf-turnstile turnstile-box';
+  turnstileBox.dataset.sitekey = SITE.turnstileSiteKey;
+  turnstileBox.dataset.theme = 'dark';
+  turnstileBox.dataset.language = 'es';
+  const s = document.createElement('script');
+  s.src = 'https://challenges.cloudflare.com/turnstile/v0/api.js';
+  s.async = true;
+  s.defer = true;
+  document.head.appendChild(s);
+}
 
 const showAlert = (element, message, type = 'error') => {
   if (!element) return;
@@ -31,6 +55,15 @@ if (loginForm) {
   const alertBox = document.getElementById('loginAlert');
   const submitBtn = document.getElementById('loginBtn');
 
+  // Resultado del enlace de verificación que llega por correo
+  const verificado = new URLSearchParams(window.location.search).get('verificado');
+  if (verificado === '1') {
+    showAlert(alertBox, 'Correo verificado. Ya puedes iniciar sesión.', 'success');
+    track('sign_up_verificado');
+  } else if (verificado === 'error') {
+    showAlert(alertBox, 'El enlace de verificación no es válido o ya se usó. Si ya verificaste tu correo, inicia sesión.', 'error');
+  }
+
   loginForm.addEventListener('submit', async (e) => {
     e.preventDefault();
     clearAlert(alertBox);
@@ -61,12 +94,13 @@ if (loginForm) {
       // Guardar sesión en localStorage
       localStorage.setItem('barberia_token', data.token);
       localStorage.setItem('barberia_user', JSON.stringify(data.usuario));
+      track('login', { method: 'email' });
 
       // Redirección automática según el rol en la base de datos
       if (data.usuario.rol === 'barbero' || data.usuario.rol === 'admin') {
-        window.location.href = './barbero/dashboard.html';
+        window.location.href = '/barbero/dashboard.html';
       } else {
-        window.location.href = './cliente/dashboard.html';
+        window.location.href = '/cliente/dashboard.html';
       }
     } catch {
       showAlert(alertBox, 'Error de conexión con el servidor. Verifica que el backend esté encendido.', 'error');
@@ -111,7 +145,7 @@ if (forgotModal && openForgotBtn && closeForgotBtn && forgotForm) {
       const response = await fetch(`${API_BASE_URL}/auth/forgot-password`, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ email })
+        body: JSON.stringify({ email, ...antispam(forgotForm) })
       });
 
       const data = await response.json();
@@ -141,8 +175,15 @@ if (registerForm) {
       apellidos: document.getElementById('apellidos').value.trim(),
       telefono: document.getElementById('telefono').value.trim(),
       email: document.getElementById('email').value.trim(),
-      password: document.getElementById('password').value
+      password: document.getElementById('password').value,
+      acepta_privacidad: document.getElementById('aceptaPrivacidad').checked,
+      ...antispam(registerForm)
     };
+
+    if (!payload.acepta_privacidad) {
+      showAlert(alertBox, 'Para crear tu cuenta debes aceptar el aviso de privacidad.', 'error');
+      return;
+    }
 
     submitBtn.disabled = true;
     submitBtn.textContent = 'Creando cuenta...';
@@ -161,12 +202,15 @@ if (registerForm) {
       } else {
         showAlert(alertBox, data.message, 'success');
         registerForm.reset();
+        track('sign_up', { method: 'email' });
       }
     } catch {
       showAlert(alertBox, 'Error de conexión con el servidor.', 'error');
     } finally {
       submitBtn.disabled = false;
       submitBtn.textContent = 'Crear cuenta';
+      // El token de Turnstile es de un solo uso
+      window.turnstile?.reset();
     }
   });
 }
@@ -213,9 +257,9 @@ if (resetForm) {
         submitBtn.disabled = false;
         submitBtn.textContent = 'Guardar nueva contraseña';
       } else {
-        showAlert(alertBox, `${data.message} Redirigiendo al login...`, 'success');
+        showAlert(alertBox, `${data.message} Te llevamos a iniciar sesión...`, 'success');
         setTimeout(() => {
-          window.location.href = './index.html';
+          window.location.href = '/login.html';
         }, 2000);
       }
     } catch {

@@ -1,5 +1,6 @@
 import { API_BASE_URL, escapeHTML } from './config.js';
 import { protegerRuta } from './guard.js';
+import { track } from './consent.js';
 
 // Verifica el token y rol real en MySQL antes de mostrar la interfaz
 const user = await protegerRuta(['cliente']);
@@ -11,7 +12,7 @@ document.getElementById('userName').textContent = user.nombre;
 document.getElementById('logoutBtn').addEventListener('click', () => {
   localStorage.removeItem('barberia_token');
   localStorage.removeItem('barberia_user');
-  window.location.href = '../index.html';
+  window.location.href = '../login.html';
 });
 
 const authHeaders = {
@@ -391,6 +392,13 @@ const enviarReserva = async () => {
       consultarDisponibilidad();
     } else {
       showAlert(data.message, 'success');
+      // Conversión principal del sitio (sin datos personales)
+      track('reserva_confirmada', {
+        servicio: state.servicio.nombre,
+        metodo_pago: payload.metodo_pago,
+        value: Number(state.servicio.precio),
+        currency: 'MXN'
+      });
       state.slot = null;
       document.getElementById('notasInput').value = '';
       consultarDisponibilidad();

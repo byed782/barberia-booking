@@ -1,9 +1,17 @@
 <!DOCTYPE html>
-<html lang="es">
+<html lang="es-MX">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Reservar Cita | Barbería Est. 2024</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12110f" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
   <link rel="stylesheet" href="../css/cliente.css" />
 </head>
 <body style="visibility: hidden;">
@@ -90,7 +98,8 @@
                 <div class="option-subtitle">Pago seguro con tarjeta desde la página y confirmación inmediata.</div>
               </button>
             </div>
-            <textarea id="notasInput" class="notes-input" placeholder="Notas opcionales para tu barbero (ej. degradado medio, solo tijera arriba)..."></textarea>
+            <label class="sr-only" for="notasInput">Notas para tu barbero</label>
+            <textarea id="notasInput" maxlength="255" class="notes-input" placeholder="Notas opcionales para tu barbero (ej. degradado medio, solo tijera arriba)..."></textarea>
           </div>
         </div>
 
@@ -137,7 +146,7 @@
     <div class="modal-box">
       <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
         <h2 style="font-size: 1.15rem; font-weight: 500;">Pago en línea</h2>
-        <button type="button" id="closePaymentModal" style="background:none;border:none;color:#9ca3af;font-size:1.5rem;cursor:pointer;">&times;</button>
+        <button type="button" id="closePaymentModal" aria-label="Cerrar" style="background:none;border:none;color:#9ca3af;font-size:1.5rem;cursor:pointer;">&times;</button>
       </div>
       <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 1rem;">
         Total a cobrar: <strong id="modalPayAmount" style="color: #fff;">$0.00 MXN</strong>
@@ -155,6 +164,7 @@
     </div>
   </div>
 
+  <script type="module" src="../js/consent.js"></script>
   <script type="module" src="../js/cliente.js"></script>
 </body>
 </html>

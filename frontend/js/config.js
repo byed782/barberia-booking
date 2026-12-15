@@ -1,4 +1,6 @@
-export const API_BASE_URL = 'http://localhost:4000/api';
+import { SITE, esLocal } from './site-config.js';
+
+export const API_BASE_URL = esLocal ? SITE.apiLocal : SITE.apiProduccion;
 
 export const escapeHTML = (str) => {
   if (str === null || str === undefined) return '';

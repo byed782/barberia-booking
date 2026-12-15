@@ -32,6 +32,17 @@ const schema = z.object({
   SMTP_USER: z.string().default(''),
   SMTP_PASS: z.string().default(''),
 
+  // Seguridad del sitio
+  // Redirige/rechaza peticiones sin HTTPS. Por defecto activo solo en producción.
+  FORCE_HTTPS: z
+    .enum(['true', 'false'])
+    .optional()
+    .transform((v) => (v === undefined ? undefined : v === 'true')),
+  // Cloudflare Turnstile (opcional). Si se define, los formularios públicos exigen el desafío.
+  TURNSTILE_SECRET_KEY: z.string().default(''),
+  // Versión vigente del aviso de privacidad (se guarda con cada registro)
+  PRIVACY_VERSION: z.string().min(1).max(20).default('2026-12'),
+
   // Reglas de negocio
   BUSINESS_TIMEZONE: z.string().default('America/Mexico_City'),
   MAX_DIAS_ANTICIPACION: z.coerce.number().int().min(1).max(365).default(60)
@@ -59,6 +70,7 @@ if (!parsed.success) {
 }
 
 export const env = parsed.data;
+env.FORCE_HTTPS ??= env.NODE_ENV === 'production';
 
 if (env.NODE_ENV === 'production') {
   const secret = env.JWT_SECRET.toLowerCase();

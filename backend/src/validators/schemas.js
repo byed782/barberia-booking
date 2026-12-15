@@ -30,7 +30,8 @@ export const registerSchema = z.object({
     .regex(/^[0-9+\-\s()]{7,20}$/, 'Teléfono inválido.')
     .optional()
     .or(z.literal('').transform(() => undefined)),
-  password: passwordSchema
+  password: passwordSchema,
+  acepta_privacidad: z.literal(true, 'Debes aceptar el aviso de privacidad para crear tu cuenta.')
 });
 
 // En login no se aplica la política de contraseña: solo se exige que exista

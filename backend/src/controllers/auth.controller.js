@@ -7,6 +7,7 @@ import {
   enviarCorreoVerificacion,
   enviarCorreoRecuperacion
 } from '../services/email.service.js';
+import { tokenParamSchema } from '../validators/schemas.js';
 
 const BCRYPT_COST = 12;
 // Hash de relleno: se compara aunque el correo no exista para no revelar usuarios por tiempo de respuesta
@@ -26,9 +27,10 @@ export const register = async (req, res, next) => {
     const tokenVerificacion = crypto.randomBytes(32).toString('hex');
 
     await pool.query(
-      `INSERT INTO usuarios (nombre, apellidos, email, telefono, password_hash, rol, email_verificado, token_verificacion)
-       VALUES (?, ?, ?, ?, ?, 'cliente', 0, ?)`,
-      [nombre, apellidos, email, telefono || null, passwordHash, tokenVerificacion]
+      `INSERT INTO usuarios (nombre, apellidos, email, telefono, password_hash, rol, email_verificado,
+                             token_verificacion, acepto_privacidad_en, version_privacidad)
+       VALUES (?, ?, ?, ?, ?, 'cliente', 0, ?, NOW(), ?)`,
+      [nombre, apellidos, email, telefono || null, passwordHash, tokenVerificacion, env.PRIVACY_VERSION]
     );
 
     await enviarCorreoVerificacion(email, nombre, tokenVerificacion);
@@ -42,25 +44,21 @@ export const register = async (req, res, next) => {
 };
 
 // 2. Verificación de correo electrónico
+// El enlace llega por correo y se abre en el navegador: en vez de mostrar JSON,
+// se redirige al login del sitio con el resultado.
 export const verifyEmail = async (req, res, next) => {
   try {
-    const { token } = req.valid.params;
+    const parsed = tokenParamSchema.safeParse(req.params);
+    const redirigir = (estado) =>
+      res.redirect(303, `${env.FRONTEND_URL}/login.html?verificado=${estado}`);
+    if (!parsed.success) return redirigir('error');
 
-    const [rows] = await pool.query(
-      'SELECT id_usuario FROM usuarios WHERE token_verificacion = ?',
-      [token]
+    const [result] = await pool.query(
+      'UPDATE usuarios SET email_verificado = 1, token_verificacion = NULL WHERE token_verificacion = ?',
+      [parsed.data.token]
     );
 
-    if (rows.length === 0) {
-      return res.status(400).json({ message: 'Token de verificación inválido o ya utilizado.' });
-    }
-
-    await pool.query(
-      'UPDATE usuarios SET email_verificado = 1, token_verificacion = NULL WHERE id_usuario = ?',
-      [rows[0].id_usuario]
-    );
-
-    return res.json({ message: 'Correo verificado correctamente. Ya puedes iniciar sesión.' });
+    return redirigir(result.affectedRows > 0 ? '1' : 'error');
   } catch (error) {
     return next(error);
   }

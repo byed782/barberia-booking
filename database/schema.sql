@@ -80,6 +80,7 @@ CREATE TABLE `horarios_barbero` (
   `activo` tinyint(1) NOT NULL DEFAULT '1',
   PRIMARY KEY (`id_horario`),
   UNIQUE KEY `uk_barbero_dia` (`id_barbero`,`dia_semana`),
+  KEY `idx_horario_activo` (`activo`,`dia_semana`),
   CONSTRAINT `fk_horario_barbero` FOREIGN KEY (`id_barbero`) REFERENCES `barberos` (`id_barbero`) ON DELETE CASCADE
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
@@ -119,7 +120,8 @@ CREATE TABLE `servicios` (
   `duracion_minutos` int NOT NULL,
   `precio` decimal(10,2) NOT NULL,
   `activo` tinyint(1) NOT NULL DEFAULT '1',
-  PRIMARY KEY (`id_servicio`)
+  PRIMARY KEY (`id_servicio`),
+  KEY `idx_servicios_activo_precio` (`activo`,`precio`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 /*!40101 SET character_set_client = @saved_cs_client */;
 
@@ -141,12 +143,13 @@ CREATE TABLE `usuarios` (
   `email_verificado` tinyint(1) NOT NULL DEFAULT '0',
   `token_verificacion` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `token_recuperacion` varchar(255) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
+  `acepto_privacidad_en` datetime DEFAULT NULL,
+  `version_privacidad` varchar(20) COLLATE utf8mb4_unicode_ci DEFAULT NULL,
   `expiracion_token` datetime DEFAULT NULL,
   `creado_en` timestamp NULL DEFAULT CURRENT_TIMESTAMP,
   `actualizado_en` timestamp NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
   PRIMARY KEY (`id_usuario`),
   UNIQUE KEY `email` (`email`),
-  KEY `idx_email` (`email`),
   KEY `idx_token_verificacion` (`token_verificacion`),
   KEY `idx_token_recuperacion` (`token_recuperacion`)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;

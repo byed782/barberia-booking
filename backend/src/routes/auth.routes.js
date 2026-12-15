@@ -10,12 +10,12 @@ import {
 } from '../controllers/auth.controller.js';
 import { verifyToken } from '../middlewares/auth.middleware.js';
 import { validate } from '../middlewares/validate.js';
+import { antispam } from '../middlewares/antispam.middleware.js';
 import {
   registerSchema,
   loginSchema,
   forgotPasswordSchema,
-  resetPasswordSchema,
-  tokenParamSchema
+  resetPasswordSchema
 } from '../validators/schemas.js';
 
 const router = Router();
@@ -39,10 +39,31 @@ const authActionLimiter = rateLimit({
   legacyHeaders: false
 });
 
-router.post('/register', authActionLimiter, validate(registerSchema), register);
-router.get('/verify-email/:token', validate(tokenParamSchema, 'params'), verifyEmail);
+// A un bot detectado se le responde igual que a un registro correcto para no darle pistas
+const antispamRegistro = antispam({
+  respuestaFalsa: {
+    status: 201,
+    body: { message: 'Cuenta creada. Revisa tu correo electrónico para verificarla antes de iniciar sesión.' }
+  }
+});
+const antispamRecuperacion = antispam({
+  respuestaFalsa: {
+    status: 200,
+    body: { message: 'Si el correo está registrado, recibirás instrucciones para restablecer tu contraseña.' }
+  }
+});
+
+router.post('/register', authActionLimiter, antispamRegistro, validate(registerSchema), register);
+// Sin validate(): un token mal formado también debe redirigir al sitio, no mostrar JSON
+router.get('/verify-email/:token', verifyEmail);
 router.post('/login', loginLimiter, validate(loginSchema), login);
-router.post('/forgot-password', authActionLimiter, validate(forgotPasswordSchema), forgotPassword);
+router.post(
+  '/forgot-password',
+  authActionLimiter,
+  antispamRecuperacion,
+  validate(forgotPasswordSchema),
+  forgotPassword
+);
 router.post('/reset-password', authActionLimiter, validate(resetPasswordSchema), resetPassword);
 router.get('/me', verifyToken, getMe);
 

@@ -6,6 +6,8 @@ import { env, isProduction } from './config/env.js';
 import pool from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import citasRoutes from './routes/citas.routes.js';
+import publicRoutes from './routes/public.routes.js';
+import { forzarHttps } from './middlewares/https.middleware.js';
 import { notFound, errorHandler } from './middlewares/error.middleware.js';
 
 const app = express();
@@ -14,8 +16,15 @@ const app = express();
 app.set('trust proxy', env.TRUST_PROXY);
 app.disable('x-powered-by');
 
-// Cabeceras de seguridad HTTP
-app.use(helmet());
+// HTTPS obligatorio en producción (FORCE_HTTPS)
+app.use(forzarHttps(env.FORCE_HTTPS));
+
+// Cabeceras de seguridad HTTP (incluye HSTS: el navegador recordará usar solo HTTPS)
+app.use(
+  helmet({
+    strictTransportSecurity: { maxAge: 63072000, includeSubDomains: true, preload: true }
+  })
+);
 
 // Orígenes permitidos: FRONTEND_URL + CORS_ORIGINS (+ Live Server solo fuera de producción)
 const allowedOrigins = new Set([
@@ -61,6 +70,7 @@ app.get('/api/health', async (_req, res) => {
 
 app.use('/api/auth', authRoutes);
 app.use('/api/citas', citasRoutes);
+app.use('/api/public', publicRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

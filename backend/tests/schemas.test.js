@@ -13,7 +13,8 @@ const registroValido = {
   apellidos: 'López',
   email: '  ANA@Correo.com ',
   telefono: '3312345678',
-  password: 'claveSegura123'
+  password: 'claveSegura123',
+  acepta_privacidad: true
 };
 
 test('registro normaliza el correo a minúsculas', () => {
@@ -25,6 +26,12 @@ test('registro rechaza contraseñas débiles o demasiado largas', () => {
   assert.equal(registerSchema.safeParse({ ...registroValido, password: 'corta1' }).success, false);
   assert.equal(registerSchema.safeParse({ ...registroValido, password: 'soloLetrasSinNumero' }).success, false);
   assert.equal(registerSchema.safeParse({ ...registroValido, password: 'a1'.repeat(40) }).success, false);
+});
+
+test('registro exige aceptar el aviso de privacidad', () => {
+  assert.equal(registerSchema.safeParse({ ...registroValido, acepta_privacidad: false }).success, false);
+  const { acepta_privacidad: _omitido, ...sinAceptar } = registroValido;
+  assert.equal(registerSchema.safeParse(sinAceptar).success, false);
 });
 
 test('login exige correo válido y contraseña', () => {

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Reservar Cita | Barbería Est. 2024</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12110f" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/cliente.css" />
+</head>
+<body style="visibility: hidden;">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+          <circle cx="6" cy="18" r="3" />
+          <circle cx="18" cy="18" r="3" />
+          <line x1="8.12" y1="15.88" x2="18" y2="4" />
+          <line x1="15.88" y1="15.88" x2="6" y2="4" />
+        </svg>
+        <span>BARBERÍA</span>
+      </div>
+      <div class="topbar-user">
+        <span class="user-greeting">Hola, <strong id="userName">Cliente</strong></span>
+        <button type="button" id="logoutBtn" class="btn-outline-sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="tabs" role="tablist">
+      <button type="button" class="tab-btn active" data-target="tabAgendar">Agendar cita</button>
+      <button type="button" class="tab-btn" data-target="tabMisCitas">Mis citas</button>
+    </div>
+
+    <!-- PESTAÑA 1: FLUJO DE RESERVA -->
+    <section id="tabAgendar" class="tab-panel active">
+      <div id="bookingAlert" class="alert" role="alert"></div>
+
+      <div class="booking-layout">
+        <div>
+          <!-- Paso 1 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">1</span>
+              <h2>Elige tu barbero</h2>
+            </div>
+            <div id="barberosGrid" class="options-grid">
+              <p class="empty-hint">Cargando barberos...</p>
+            </div>
+          </div>
+
+          <!-- Paso 2 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">2</span>
+              <h2>Selecciona el servicio</h2>
+            </div>
+            <div id="serviciosGrid" class="options-grid">
+              <p class="empty-hint">Cargando servicios...</p>
+            </div>
+          </div>
+
+          <!-- Paso 3 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">3</span>
+              <h2>Fecha y horario disponible</h2>
+            </div>
+            <div class="date-row">
+              <label for="fechaInput">Selecciona el día de tu cita</label>
+              <input type="date" id="fechaInput" class="date-input" />
+            </div>
+            <div id="slotsContainer">
+              <p class="empty-hint">Selecciona barbero, servicio y fecha para ver los horarios disponibles.</p>
+            </div>
+          </div>
+
+          <!-- Paso 4 -->
+          <div class="step-card">
+            <div class="step-header">
+              <span class="step-number">4</span>
+              <h2>Método de pago y notas</h2>
+            </div>
+            <div class="options-grid" style="margin-bottom: 1rem;">
+              <button type="button" class="option-card selected" data-payment="efectivo">
+                <div class="option-title">Efectivo con el barbero</div>
+                <div class="option-subtitle">Reserva ahora y paga directamente en sucursal al terminar tu corte.</div>
+              </button>
+              <button type="button" class="option-card" data-payment="linea">
+                <div class="option-title">Pagar con tarjeta</div>
+                <div class="option-subtitle" id="pagoLineaTexto">Pago seguro en la página de Stripe. Tu cita queda confirmada al instante.</div>
+              </button>
+            </div>
+            <label class="sr-only" for="notasInput">Notas para tu barbero</label>
+            <textarea id="notasInput" maxlength="255" class="notes-input" placeholder="Notas opcionales para tu barbero (ej. degradado medio, solo tijera arriba)..."></textarea>
+          </div>
+        </div>
+
+        <!-- Resumen lateral -->
+        <aside class="summary-card">
+          <h3>Resumen de tu cita</h3>
+          <div class="summary-row">
+            <span>Barbero</span>
+            <span id="sumBarbero">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Servicio</span>
+            <span id="sumServicio">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Fecha</span>
+            <span id="sumFecha">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Horario</span>
+            <span id="sumHora">Sin seleccionar</span>
+          </div>
+          <div class="summary-row">
+            <span>Método de pago</span>
+            <span id="sumPago">Efectivo en barbería</span>
+          </div>
+          <div class="summary-total">
+            <span>Total</span>
+            <span id="sumTotal">$0.00 MXN</span>
+          </div>
+          <button type="button" id="confirmBookingBtn" class="btn-confirm" disabled>Confirmar cita</button>
+        </aside>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: HISTORIAL DE CITAS -->
+    <section id="tabMisCitas" class="tab-panel">
+      <div id="misCitasAlert" class="alert" role="status"></div>
+      <div id="misCitasList" class="appointments-list"></div>
+    </section>
+  </main>
+
+  <script type="module" src="../js/consent.js"></script>
+  <script type="module" src="../js/cliente.js"></script>
+</body>
+</html>

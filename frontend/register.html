@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Crear cuenta | Barbería Est. 2024</title>
+  <meta name="description" content="Crea tu cuenta gratis para reservar tu corte en Barbería Est. 2024." />
+  <meta name="robots" content="noindex, follow" />
+  <meta name="theme-color" content="#12110f" />
+  <meta http-equiv="Content-Security-Policy" content="upgrade-insecure-requests" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="manifest" href="/site.webmanifest" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="/css/styles.css" />
+</head>
+<body>
+  <a class="volver-inicio" href="/">Volver al inicio</a>
+  <main class="auth-card">
+    <div class="brand">
+      <svg class="brand-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="6" cy="18" r="3" />
+        <circle cx="18" cy="18" r="3" />
+        <line x1="8.12" y1="15.88" x2="18" y2="4" />
+        <line x1="15.88" y1="15.88" x2="6" y2="4" />
+      </svg>
+      <div class="brand-title">BARBERÍA</div>
+      <div class="brand-subtitle">EST. 2024</div>
+    </div>
+
+    <header class="auth-header">
+      <h1>Crear cuenta</h1>
+      <p>Regístrate y verifica tu correo para agendar</p>
+    </header>
+
+    <div id="registerAlert" class="alert" role="alert"></div>
+
+    <form id="registerForm" novalidate>
+      <!-- Antispam: campo trampa invisible para personas; los bots suelen rellenarlo -->
+      <div class="hp" aria-hidden="true">
+        <label for="regWebsite">No llenes este campo</label>
+        <input type="text" id="regWebsite" name="website" tabindex="-1" autocomplete="off" />
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <label class="sr-only" for="nombre">Nombre(s)</label>
+          <input type="text" id="nombre" placeholder="Nombre(s)" required autocomplete="given-name" maxlength="100" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2" />
+            <circle cx="12" cy="7" r="4" />
+          </svg>
+          <label class="sr-only" for="apellidos">Apellidos</label>
+          <input type="text" id="apellidos" placeholder="Apellidos" required autocomplete="family-name" maxlength="100" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z" />
+          </svg>
+          <label class="sr-only" for="telefono">Teléfono (opcional)</label>
+          <input type="tel" id="telefono" placeholder="Teléfono (opcional)" autocomplete="tel" maxlength="20" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="20" height="16" x="2" y="4" rx="2" />
+            <path d="m22 7-8.97 5.7a1.94 1.94 0 0 1-2.06 0L2 7" />
+          </svg>
+          <label class="sr-only" for="email">Correo electrónico</label>
+          <input type="email" id="email" placeholder="Correo electrónico" required autocomplete="email" maxlength="150" />
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="input-wrapper">
+          <svg class="input-icon" aria-hidden="true" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+            <rect width="18" height="11" x="3" y="11" rx="2" ry="2" />
+            <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+          </svg>
+          <label class="sr-only" for="password">Contraseña</label>
+          <input type="password" id="password" placeholder="Contraseña" minlength="10" required autocomplete="new-password" aria-describedby="passHint" />
+          <button type="button" class="toggle-password" data-toggle-password aria-label="Mostrar u ocultar contraseña">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M9.88 9.88a3 3 0 1 0 4.24 4.24" />
+              <path d="M10.73 5.08A10.43 10.43 0 0 1 12 5c7 0 10 7 10 7a13.16 13.16 0 0 1-1.67 2.68" />
+              <path d="M6.61 6.61A13.526 13.526 0 0 0 2 12s3 7 10 7a9.74 9.74 0 0 0 5.39-1.61" />
+              <line x1="2" x2="22" y1="2" y2="22" />
+            </svg>
+          </button>
+        </div>
+      </div>
+
+      <p id="passHint" class="field-hint">Mínimo 10 caracteres, con al menos una letra y un número.</p>
+
+      <label class="check-row" for="aceptaPrivacidad">
+        <input type="checkbox" id="aceptaPrivacidad" required />
+        <span>He leído y acepto el <a href="/privacidad.html" target="_blank" rel="noopener">aviso de privacidad</a> y el <a href="/aviso-legal.html" target="_blank" rel="noopener">aviso legal</a>.</span>
+      </label>
+
+      <div id="turnstileBox" class="turnstile-box"></div>
+
+      <button type="submit" id="registerBtn" class="btn btn-primary">Crear cuenta</button>
+    </form>
+
+    <div class="divider">¿Ya tienes cuenta?</div>
+
+    <a href="/login.html" class="btn btn-secondary">Iniciar sesión</a>
+  </main>
+
+  <script type="module" src="/js/consent.js"></script>
+  <script type="module" src="/js/auth.js"></script>
+</body>
+</html>

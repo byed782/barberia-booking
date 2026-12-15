@@ -1,0 +1,139 @@
+<!DOCTYPE html>
+<html lang="es-MX">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Mi panel | Barbería Est. 2024</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <meta name="theme-color" content="#12110f" />
+  <link rel="icon" href="/favicon.ico" sizes="48x48" />
+  <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600&family=Inter:wght@400;500;600&display=swap" />
+  <link rel="stylesheet" href="../css/cliente.css" />
+  <link rel="stylesheet" href="../css/barbero.css" />
+</head>
+<body style="visibility: hidden;">
+  <header class="topbar">
+    <div class="topbar-inner">
+      <div class="topbar-brand">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <circle cx="6" cy="18" r="3" /><circle cx="18" cy="18" r="3" />
+          <line x1="8.12" y1="15.88" x2="18" y2="4" /><line x1="15.88" y1="15.88" x2="6" y2="4" />
+        </svg>
+        <span>BARBERÍA</span>
+      </div>
+      <div class="topbar-user">
+        <span class="user-greeting">Hola, <strong id="userName">barbero</strong></span>
+        <button type="button" id="logoutBtn" class="btn-outline-sm">Cerrar sesión</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div id="panelAlert" class="alert" role="status"></div>
+
+    <!-- Alta obligatoria de la cuenta de cobro: se muestra en lugar del panel hasta completarla -->
+    <section id="altaCobros" class="alta-cobros" hidden aria-labelledby="altaTitulo">
+      <h1 id="altaTitulo">Registra dónde recibir tus pagos</h1>
+      <p>Cuando un cliente paga con tarjeta, el dinero va directo a tu cuenta. Antes de usar tu panel necesitamos saber a dónde depositarte.</p>
+      <ol class="alta-pasos">
+        <li><strong>Ten a la mano tu CLABE.</strong> Son los 18 dígitos de la cuenta de tu tarjeta de débito; la encuentras en la app de tu banco. En México los depósitos llegan por CLABE, no por el número de la tarjeta.</li>
+        <li><strong>Tu INE y tu RFC.</strong> La ley pide verificar tu identidad para recibir pagos.</li>
+        <li><strong>Unos 5 minutos.</strong> El registro se hace en la página segura de Stripe, nuestro procesador de pagos. La barbería nunca ve tus datos bancarios.</li>
+      </ol>
+      <button type="button" id="altaBtn" class="btn-confirm">Registrar mi cuenta de cobro</button>
+      <p class="alta-nota" id="altaNota"></p>
+    </section>
+
+    <div id="panel" hidden>
+      <div id="avisoCobros" class="aviso" hidden></div>
+
+      <div class="tabs" role="tablist" aria-label="Secciones del panel">
+        <button type="button" class="tab-btn active" role="tab" aria-selected="true" aria-controls="tabAgenda" id="tab-agenda" data-target="tabAgenda">Agenda</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabGanancias" id="tab-ganancias" data-target="tabGanancias">Ganancias</button>
+        <button type="button" class="tab-btn" role="tab" aria-selected="false" aria-controls="tabCobros" id="tab-cobros" data-target="tabCobros">Mi cuenta de cobro</button>
+      </div>
+
+      <!-- AGENDA -->
+      <section id="tabAgenda" class="tab-panel active" role="tabpanel" aria-labelledby="tab-agenda">
+        <div class="navegador">
+          <button type="button" class="nav-flecha" data-dia="-1" aria-label="Día anterior">‹</button>
+          <div class="navegador-centro">
+            <h2 id="agendaTitulo">Hoy</h2>
+            <label class="sr-only" for="agendaFecha">Elegir día</label>
+            <input type="date" id="agendaFecha" class="date-input fecha-compacta" />
+          </div>
+          <button type="button" class="nav-flecha" data-dia="1" aria-label="Día siguiente">›</button>
+        </div>
+        <p class="resumen-dia" id="agendaResumen"></p>
+        <ol id="agendaLista" class="agenda"></ol>
+      </section>
+
+      <!-- GANANCIAS -->
+      <section id="tabGanancias" class="tab-panel" role="tabpanel" aria-labelledby="tab-ganancias">
+        <div class="ganancias-controles">
+          <div class="segmento" role="group" aria-label="Periodo">
+            <button type="button" class="segmento-btn activo" data-periodo="semana" aria-pressed="true">Semana</button>
+            <button type="button" class="segmento-btn" data-periodo="mes" aria-pressed="false">Mes</button>
+          </div>
+          <div class="navegador navegador-compacto">
+            <button type="button" class="nav-flecha" data-mover="-1" aria-label="Periodo anterior">‹</button>
+            <h2 id="periodoTitulo" class="periodo-titulo">Esta semana</h2>
+            <button type="button" class="nav-flecha" data-mover="1" aria-label="Periodo siguiente">›</button>
+          </div>
+        </div>
+
+        <div class="total-periodo">
+          <span class="total-etiqueta">Ganaste</span>
+          <span class="total-monto" id="gTotal">$0</span>
+          <span class="total-sub" id="gServicios">0 servicios</span>
+        </div>
+
+        <div class="metodos">
+          <article class="metodo">
+            <h3>Efectivo</h3>
+            <p class="metodo-monto" id="gEfectivo">$0</p>
+            <p class="metodo-detalle" id="gEfectivoDetalle"></p>
+          </article>
+          <article class="metodo">
+            <h3>Tarjeta</h3>
+            <p class="metodo-monto" id="gTarjeta">$0</p>
+            <p class="metodo-detalle" id="gTarjetaDetalle"></p>
+          </article>
+        </div>
+
+        <p class="por-cobrar" id="gPorCobrar"></p>
+
+        <h3 class="subtitulo">Por día</h3>
+        <div class="leyenda" aria-hidden="true">
+          <span><i class="punto punto-efectivo"></i>Efectivo</span>
+          <span><i class="punto punto-tarjeta"></i>Tarjeta</span>
+        </div>
+        <ul id="gDias" class="dias"></ul>
+      </section>
+
+      <!-- CUENTA DE COBRO -->
+      <section id="tabCobros" class="tab-panel" role="tabpanel" aria-labelledby="tab-cobros">
+        <div class="step-card">
+          <h2 class="cuenta-titulo">Cuenta donde recibes los pagos con tarjeta</h2>
+          <dl class="cuenta-datos">
+            <div><dt>Estado</dt><dd id="cEstado">Revisando...</dd></div>
+            <div><dt>CLABE registrada</dt><dd id="cClabe">—</dd></div>
+          </dl>
+          <p class="metodo-detalle">Stripe deposita automáticamente en tu CLABE lo que cobras con tarjeta, menos su comisión. En el panel de Stripe puedes ver cada depósito y cambiar tu CLABE.</p>
+          <div class="cuenta-acciones">
+            <button type="button" id="panelStripeBtn" class="btn-confirm">Ver mis depósitos en Stripe</button>
+            <button type="button" id="completarBtn" class="btn-outline-sm" hidden>Completar datos pendientes</button>
+          </div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script type="module" src="../js/consent.js"></script>
+  <script type="module" src="../js/barbero.js"></script>
+</body>
+</html>

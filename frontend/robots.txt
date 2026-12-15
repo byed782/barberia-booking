@@ -1,0 +1,9 @@
+# Barbería Est. 2024
+User-agent: *
+Allow: /
+# Paneles privados y páginas de cuenta: no aportan nada en buscadores
+Disallow: /cliente/
+Disallow: /barbero/
+Disallow: /reset-password.html
+
+Sitemap: https://www.tu-dominio.mx/sitemap.xml

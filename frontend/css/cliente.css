@@ -550,3 +550,16 @@ body {
   white-space: nowrap;
   border: 0;
 }
+
+/* Formas de pago que acepta cada barbero */
+.pay-tag {
+  margin-top: 0.75rem;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: #e8c38a;
+}
+
+.option-card:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}

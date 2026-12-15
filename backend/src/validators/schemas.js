@@ -62,7 +62,10 @@ export const crearCitaSchema = z.object({
   id_servicio: idSchema,
   fecha: fechaSchema,
   hora_inicio: z.string().regex(/^([01]\d|2[0-3]):[0-5]\d:00$/, 'Hora inválida.'),
-  metodo_pago: z.enum(['efectivo', 'linea']),
+  // La tarjeta va por POST /api/pagos/checkout; aquí solo se reserva en efectivo
+  metodo_pago: z
+    .literal('efectivo', 'Para pagar con tarjeta usa la opción de pago en línea.')
+    .default('efectivo'),
   notas: z
     .string()
     .trim()
@@ -72,3 +75,21 @@ export const crearCitaSchema = z.object({
 });
 
 export const idParamSchema = z.object({ id: idSchema });
+
+// Pago con tarjeta: mismos datos de la cita, sin método (siempre es en línea)
+export const checkoutSchema = crearCitaSchema.omit({ metodo_pago: true });
+
+export const sessionIdParamSchema = z.object({
+  sessionId: z.string().regex(/^cs_(test|live)_[A-Za-z0-9]{10,200}$/, 'Sesión de pago inválida.')
+});
+
+export const agendaQuerySchema = z.object({ fecha: fechaSchema });
+
+export const accionCitaSchema = z.object({
+  accion: z.enum(['completar', 'no_asistio'])
+});
+
+export const gananciasQuerySchema = z.object({
+  periodo: z.enum(['semana', 'mes']).default('semana'),
+  fecha: fechaSchema
+});

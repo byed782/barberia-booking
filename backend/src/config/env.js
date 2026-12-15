@@ -43,6 +43,21 @@ const schema = z.object({
   // Versión vigente del aviso de privacidad (se guarda con cada registro)
   PRIVACY_VERSION: z.string().min(1).max(20).default('2026-12'),
 
+  // Stripe (pagos con tarjeta que llegan a cada barbero con Stripe Connect).
+  // Sin STRIPE_SECRET_KEY el pago con tarjeta se desactiva y solo se acepta efectivo.
+  STRIPE_SECRET_KEY: z
+    .string()
+    .default('')
+    .refine((v) => v === '' || /^(sk|rk)_(test|live)_/.test(v), 'STRIPE_SECRET_KEY no parece una clave de Stripe'),
+  // Firma del webhook de la cuenta de la barbería (checkout.session.*)
+  STRIPE_WEBHOOK_SECRET: z.string().default(''),
+  // Firma del webhook de cuentas conectadas (account.updated). Puede ser la misma si usas `stripe listen`.
+  STRIPE_CONNECT_WEBHOOK_SECRET: z.string().default(''),
+  // Porcentaje del servicio que se queda el local (0 = el barbero recibe todo). Aplica a tarjeta y efectivo.
+  COMISION_LOCAL_PCT: z.coerce.number().min(0).max(100).default(0),
+  // Horas mínimas de anticipación para cancelar una cita pagada en línea con reembolso
+  HORAS_CANCELACION_REEMBOLSO: z.coerce.number().min(0).max(72).default(2),
+
   // Reglas de negocio
   BUSINESS_TIMEZONE: z.string().default('America/Mexico_City'),
   MAX_DIAS_ANTICIPACION: z.coerce.number().int().min(1).max(365).default(60)
@@ -83,3 +98,7 @@ if (env.NODE_ENV === 'production') {
 }
 
 export const isProduction = env.NODE_ENV === 'production';
+
+if (isProduction && env.STRIPE_SECRET_KEY.startsWith('sk_test_')) {
+  console.warn('[aviso] Producción con clave de Stripe de PRUEBA: no se harán cobros reales.');
+}

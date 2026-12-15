@@ -7,6 +7,9 @@ import pool from './config/db.js';
 import authRoutes from './routes/auth.routes.js';
 import citasRoutes from './routes/citas.routes.js';
 import publicRoutes from './routes/public.routes.js';
+import barberoRoutes from './routes/barbero.routes.js';
+import pagosRoutes from './routes/pagos.routes.js';
+import { webhookStripe } from './controllers/pagos.controller.js';
 import { forzarHttps } from './middlewares/https.middleware.js';
 import { notFound, errorHandler } from './middlewares/error.middleware.js';
 
@@ -44,6 +47,10 @@ app.use(
   })
 );
 
+// Webhook de Stripe: necesita el cuerpo sin procesar para verificar la firma,
+// por eso va antes de express.json() y fuera del límite general de peticiones.
+app.post('/api/pagos/webhook', express.raw({ type: 'application/json', limit: '1mb' }), webhookStripe);
+
 // Límite de payload para evitar saturación de memoria
 app.use(express.json({ limit: '10kb' }));
 
@@ -71,6 +78,8 @@ app.get('/api/health', async (_req, res) => {
 app.use('/api/auth', authRoutes);
 app.use('/api/citas', citasRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/barbero', barberoRoutes);
+app.use('/api/pagos', pagosRoutes);
 
 app.use(notFound);
 app.use(errorHandler);

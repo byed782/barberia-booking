@@ -42,9 +42,10 @@ El modelo relacional está diseñado en MySQL e incluye gestión de roles (`clie
    python3 -m http.server 5500 --directory frontend
    ```
 
-Si tu base ya existía antes del 14/12/2026, aplica la migración:
+Si tu base ya existía antes del 14/12/2026, aplica las migraciones en orden:
 ```bash
 mysql -u root -p barberia_db < database/migrations/002_privacidad_y_sitio_publico.sql
+mysql -u root -p barberia_db < database/migrations/003_panel_barbero_y_pagos.sql
 ```
 
 ## Pruebas
@@ -80,3 +81,27 @@ Registro y recuperación de contraseña tienen campo trampa, tiempo mínimo de l
 
 ### Ficha de Google (Perfil de Empresa)
 Se crea desde https://business.google.com con la cuenta del negocio (requiere verificación por Google, no se puede hacer desde el código). Usa **exactamente** el mismo nombre, dirección y teléfono que en `index.html`, añade el enlace a la portada y como enlace de reservas `https://www.tu-dominio.mx/login.html`. Después, en Google Search Console, envía `https://www.tu-dominio.mx/sitemap.xml`.
+
+## Panel del barbero y pagos con tarjeta
+
+Cada barbero entra con su correo y contraseña a `/barbero/dashboard.html` y solo ve lo suyo:
+- **Agenda** por día: clientes, servicio, notas, teléfono y forma de pago. Marca cada cita como completada (en efectivo registra el cobro) o "no vino".
+- **Ganancias** por semana o por mes, separadas en efectivo y tarjeta, con la comisión de Stripe desglosada, lo que falta por cobrar y un desglose por día.
+- **Cuenta de cobro**: estado, últimos dígitos de la CLABE y enlace al panel de Stripe para ver depósitos.
+
+### Cómo llega el dinero al barbero
+- Se usa **Stripe Connect**: cada barbero tiene su propia cuenta conectada (tipo Express). Al entrar por primera vez el panel le **obliga** a registrarla en la página de Stripe (INE, RFC y CLABE).
+- En México Stripe deposita por **CLABE**, no al número de tarjeta: el barbero registra la CLABE de 18 dígitos de la cuenta de su tarjeta de débito. La barbería nunca ve esos datos.
+- El cliente paga en Stripe Checkout. Al confirmarse el pago, el sistema transfiere al **barbero de esa cita** el monto menos la comisión real de Stripe (y menos `COMISION_LOCAL_PCT`, que por defecto es 0).
+- Mientras un barbero no tenga su cuenta activa, con él solo se puede reservar en efectivo.
+- Si el cliente cancela con al menos 2 horas de anticipación, se le reembolsa y se recupera la transferencia del barbero. La comisión de Stripe de ese cobro no se devuelve.
+
+### Ponerlo en marcha (modo prueba)
+1. En tu cuenta de Stripe (país México) activa **Connect** y copia la clave secreta de prueba en `STRIPE_SECRET_KEY` de `backend/.env`.
+2. Avisos de Stripe en local con la CLI:
+   ```bash
+   stripe listen --forward-to localhost:4000/api/pagos/webhook --forward-connect-to localhost:4000/api/pagos/webhook
+   ```
+   Copia el `whsec_...` que imprime en `STRIPE_WEBHOOK_SECRET` (y en `STRIPE_CONNECT_WEBHOOK_SECRET`). Aunque no lo hagas, el pago se confirma al volver de Stripe.
+3. En producción crea dos destinos de webhook a `https://api.tu-dominio.mx/api/pagos/webhook`: uno de tu cuenta (`checkout.session.completed`, `checkout.session.expired`) y otro de cuentas conectadas (`account.updated`).
+4. Tarjeta de prueba: `4242 4242 4242 4242`, cualquier fecha futura y CVC.

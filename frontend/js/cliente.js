@@ -77,14 +77,18 @@ const actualizarResumen = () => {
   document.getElementById('sumFecha').textContent = state.fecha || 'Sin seleccionar';
   document.getElementById('sumHora').textContent = state.slot ? state.slot.etiqueta : 'Sin seleccionar';
   document.getElementById('sumPago').textContent =
-    state.metodo_pago === 'linea' ? 'En línea (Tarjeta)' : 'Efectivo en barbería';
+    state.metodo_pago === 'linea' ? 'Tarjeta (pago en línea)' : 'Efectivo en barbería';
 
   document.getElementById('sumTotal').textContent = state.servicio
     ? `$${Number(state.servicio.precio).toFixed(2)} MXN`
     : '$0.00 MXN';
 
   const listo = Boolean(state.barbero && state.servicio && state.fecha && state.slot);
-  document.getElementById('confirmBookingBtn').disabled = !listo;
+  const boton = document.getElementById('confirmBookingBtn');
+  boton.disabled = !listo;
+  if (!boton.textContent.includes('...')) {
+    boton.textContent = state.metodo_pago === 'linea' ? 'Ir a pagar' : 'Confirmar cita';
+  }
 };
 
 // 1. Cargar Barberos y Servicios desde la API
@@ -129,6 +133,7 @@ const renderBarberos = () => {
             </div>
           </div>
           <div class="option-subtitle">${escapeHTML(b.biografia || '')}</div>
+          <div class="pay-tag">${b.acepta_tarjeta ? 'Efectivo o tarjeta' : 'Solo efectivo por ahora'}</div>
         </button>
       `;
     })
@@ -139,6 +144,7 @@ const renderBarberos = () => {
       const id = Number(card.dataset.barberoId);
       state.barbero = state.barberos.find((b) => b.id_barbero === id);
       state.slot = null;
+      ajustarMetodosPago();
       renderBarberos();
       consultarDisponibilidad();
       actualizarResumen();
@@ -252,8 +258,24 @@ const consultarDisponibilidad = async () => {
 };
 
 // 3. Selección de método de pago
+// El pago con tarjeta llega directo al barbero elegido: solo se ofrece si tiene su cuenta de cobro activa
+const ajustarMetodosPago = () => {
+  const tarjeta = document.querySelector('[data-payment="linea"]');
+  const texto = document.getElementById('pagoLineaTexto');
+  const disponible = !state.barbero || state.barbero.acepta_tarjeta;
+  tarjeta.disabled = !disponible;
+  tarjeta.setAttribute('aria-disabled', String(!disponible));
+  texto.textContent = disponible
+    ? 'Pago seguro en la página de Stripe. Tu cita queda confirmada al instante.'
+    : `${state.barbero.nombre} todavía no recibe pagos con tarjeta. Puedes pagarle en efectivo.`;
+  if (!disponible && state.metodo_pago === 'linea') {
+    document.querySelector('[data-payment="efectivo"]').click();
+  }
+};
+
 document.querySelectorAll('[data-payment]').forEach((card) => {
   card.addEventListener('click', () => {
+    if (card.disabled) return;
     document.querySelectorAll('[data-payment]').forEach((c) => c.classList.remove('selected'));
     card.classList.add('selected');
     state.metodo_pago = card.dataset.payment;
@@ -261,123 +283,58 @@ document.querySelectorAll('[data-payment]').forEach((card) => {
   });
 });
 
-// 4. Confirmación de cita y validación de tarjeta
+// 4. Confirmación: efectivo se reserva aquí; tarjeta se paga en Stripe Checkout
 const confirmBtn = document.getElementById('confirmBookingBtn');
-const paymentModal = document.getElementById('paymentModal');
-const onlinePayForm = document.getElementById('onlinePayForm');
-const payModalAlert = document.getElementById('payModalAlert');
-
-const cardHolderInput = document.getElementById('cardHolder');
-const cardNumberInput = document.getElementById('cardNumber');
-const cardExpiryInput = document.getElementById('cardExpiry');
-const cardCvvInput = document.getElementById('cardCvv');
-
-const showModalAlert = (msg) => {
-  payModalAlert.textContent = msg;
-  payModalAlert.className = 'alert show alert-error';
-};
-
-const clearModalAlert = () => {
-  payModalAlert.textContent = '';
-  payModalAlert.className = 'alert';
-};
-
-cardNumberInput.addEventListener('input', () => {
-  const digits = cardNumberInput.value.replace(/\D/g, '').slice(0, 16);
-  cardNumberInput.value = digits.replace(/(\d{4})(?=\d)/g, '$1 ');
-});
-
-cardExpiryInput.addEventListener('input', (e) => {
-  const digits = cardExpiryInput.value.replace(/\D/g, '').slice(0, 4);
-  if (digits.length > 2) {
-    cardExpiryInput.value = `${digits.slice(0, 2)}/${digits.slice(2)}`;
-  } else if (digits.length === 2 && e.inputType !== 'deleteContentBackward') {
-    cardExpiryInput.value = `${digits}/`;
-  } else {
-    cardExpiryInput.value = digits;
-  }
-});
-
-cardCvvInput.addEventListener('input', () => {
-  cardCvvInput.value = cardCvvInput.value.replace(/\D/g, '').slice(0, 3);
-});
 
 confirmBtn.addEventListener('click', () => {
   clearAlert();
-  if (state.metodo_pago === 'linea') {
-    clearModalAlert();
-    onlinePayForm.reset();
-    document.getElementById('modalPayAmount').textContent = `$${Number(state.servicio.precio).toFixed(2)} MXN`;
-    paymentModal.classList.add('open');
-  } else {
-    enviarReserva();
-  }
+  if (state.metodo_pago === 'linea') irAPagar();
+  else enviarReserva();
 });
 
-document.getElementById('closePaymentModal').addEventListener('click', () => {
-  clearModalAlert();
-  paymentModal.classList.remove('open');
+const datosReserva = () => ({
+  id_barbero: state.barbero.id_barbero,
+  id_servicio: state.servicio.id_servicio,
+  fecha: state.fecha,
+  hora_inicio: state.slot.hora_inicio,
+  notas: document.getElementById('notasInput').value.trim()
 });
 
-onlinePayForm.addEventListener('submit', (e) => {
-  e.preventDefault();
-  clearModalAlert();
-
-  const titular = cardHolderInput.value.trim();
-  const numeroLimpio = cardNumberInput.value.replace(/\D/g, '');
-  const expiracion = cardExpiryInput.value.trim();
-  const cvv = cardCvvInput.value.trim();
-
-  if (titular.length < 3) {
-    showModalAlert('Ingresa el nombre completo del titular de la tarjeta.');
-    return;
+const irAPagar = async () => {
+  confirmBtn.disabled = true;
+  confirmBtn.textContent = 'Abriendo pago seguro...';
+  try {
+    const res = await fetch(`${API_BASE_URL}/pagos/checkout`, {
+      method: 'POST',
+      headers: authHeaders,
+      body: JSON.stringify(datosReserva())
+    });
+    const data = await res.json();
+    if (!res.ok || !data.url) {
+      showAlert(data.message || 'No se pudo iniciar el pago.', 'error');
+      consultarDisponibilidad();
+      return;
+    }
+    // Para registrar la conversión al volver
+    sessionStorage.setItem(
+      'barberia_pago',
+      JSON.stringify({ servicio: state.servicio.nombre, value: Number(state.servicio.precio) })
+    );
+    window.location.href = data.url;
+  } catch {
+    showAlert('Error de red al iniciar el pago.', 'error');
+  } finally {
+    confirmBtn.textContent = '';
+    actualizarResumen();
   }
-
-  if (numeroLimpio.length !== 16) {
-    showModalAlert(`El número de tarjeta debe tener exactamente 16 dígitos (ingresaste ${numeroLimpio.length}).`);
-    return;
-  }
-
-  const matchExp = expiracion.match(/^(0[1-9]|1[0-2])\/(\d{2})$/);
-  if (!matchExp) {
-    showModalAlert('Ingresa una fecha de expiración válida en formato MM/AA (mes entre 01 y 12).');
-    return;
-  }
-
-  const mesExp = Number(matchExp[1]);
-  const anioExp = 2000 + Number(matchExp[2]);
-  const ahora = new Date();
-  const mesActual = ahora.getMonth() + 1;
-  const anioActual = ahora.getFullYear();
-
-  if (anioExp < anioActual || (anioExp === anioActual && mesExp < mesActual)) {
-    showModalAlert('La tarjeta ingresada está vencida.');
-    return;
-  }
-
-  if (cvv.length !== 3) {
-    showModalAlert('El código CVV debe tener exactamente 3 dígitos.');
-    return;
-  }
-
-  paymentModal.classList.remove('open');
-  onlinePayForm.reset();
-  enviarReserva();
-});
+};
 
 const enviarReserva = async () => {
   confirmBtn.disabled = true;
   confirmBtn.textContent = 'Agendando...';
 
   try {
-    const payload = {
-      id_barbero: state.barbero.id_barbero,
-      id_servicio: state.servicio.id_servicio,
-      fecha: state.fecha,
-      hora_inicio: state.slot.hora_inicio,
-      metodo_pago: state.metodo_pago,
-      notas: document.getElementById('notasInput').value.trim()
-    };
+    const payload = { ...datosReserva(), metodo_pago: 'efectivo' };
 
     const res = await fetch(`${API_BASE_URL}/citas`, {
       method: 'POST',
@@ -406,12 +363,30 @@ const enviarReserva = async () => {
   } catch {
     showAlert('Error de red al confirmar la cita.', 'error');
   } finally {
-    confirmBtn.textContent = 'Confirmar cita';
+    confirmBtn.textContent = '';
     actualizarResumen();
   }
 };
 
 // 5. Cargar y cancelar citas del cliente
+const ESTADOS = {
+  pendiente: 'Pendiente',
+  confirmada: 'Confirmada',
+  completada: 'Completada',
+  cancelada: 'Cancelada',
+  no_asistio: 'No asistió'
+};
+const ESTADOS_PAGO = {
+  pendiente: 'en proceso',
+  completado: 'pagado',
+  reembolsado: 'reembolsado',
+  cancelado: 'sin cobro'
+};
+const misCitasAlert = document.getElementById('misCitasAlert');
+const mostrarEnMisCitas = (msg, type) => {
+  misCitasAlert.textContent = msg;
+  misCitasAlert.className = `alert show alert-${type}`;
+};
 const cargarMisCitas = async () => {
   const listEl = document.getElementById('misCitasList');
   listEl.innerHTML = '<p class="empty-hint">Cargando tus citas...</p>';
@@ -429,23 +404,27 @@ const cargarMisCitas = async () => {
       .map((c) => {
         const fechaLimpia = escapeHTML(c.fecha.split('T')[0]);
         const horaTexto = escapeHTML(`${c.hora_inicio.slice(0, 5)} - ${c.hora_fin.slice(0, 5)}`);
-        const puedeCancelar = ['pendiente', 'confirmada'].includes(c.estado_cita);
+        const pagoEnProceso = c.metodo_pago === 'linea' && c.estado_pago === 'pendiente';
+        const puedeCancelar = ['pendiente', 'confirmada'].includes(c.estado_cita) && !pagoEnProceso;
+        const estado = ESTADOS[c.estado_cita] || c.estado_cita;
+        const pago =
+          c.metodo_pago === 'linea'
+            ? `Tarjeta (${ESTADOS_PAGO[c.estado_pago] || c.estado_pago})`
+            : 'Efectivo en barbería';
 
         return `
           <div class="appointment-item">
             <div>
               <div class="option-title">${escapeHTML(c.servicio_nombre)} con ${escapeHTML(c.barbero_nombre)} ${escapeHTML(c.barbero_apellidos)}</div>
               <div class="option-subtitle" style="margin-top: 0.25rem;">
-                Fecha: <strong>${fechaLimpia}</strong> · Horario: <strong>${horaTexto}</strong>
+                Fecha: <strong>${fechaLimpia}</strong>, de <strong>${horaTexto}</strong>
               </div>
               <div class="option-subtitle" style="margin-top: 0.2rem;">
-                Total: $${Number(c.monto).toFixed(2)} MXN · Pago: ${
-                  c.metodo_pago === 'linea' ? `En línea (${escapeHTML(c.estado_pago)})` : 'Efectivo en barbería'
-                }
+                Total: $${Number(c.monto).toFixed(2)} MXN. Pago: ${escapeHTML(pago)}
               </div>
             </div>
             <div style="display: flex; align-items: center; gap: 0.75rem;">
-              <span class="badge badge-${escapeHTML(c.estado_cita)}">${escapeHTML(c.estado_cita)}</span>
+              <span class="badge badge-${escapeHTML(c.estado_cita)}">${escapeHTML(estado)}</span>
               ${
                 puedeCancelar
                   ? `<button type="button" class="btn-outline-sm" data-cancel-id="${Number(c.id_cita)}">Cancelar</button>`
@@ -460,13 +439,15 @@ const cargarMisCitas = async () => {
     listEl.querySelectorAll('[data-cancel-id]').forEach((btn) => {
       btn.addEventListener('click', async () => {
         const id = btn.dataset.cancelId;
+        if (!window.confirm('¿Cancelar esta cita?')) return;
+        btn.disabled = true;
         const resCancel = await fetch(`${API_BASE_URL}/citas/${id}/cancelar`, {
           method: 'PATCH',
           headers: authHeaders
         });
-        if (resCancel.ok) {
-          cargarMisCitas();
-        }
+        const data = await resCancel.json().catch(() => ({}));
+        mostrarEnMisCitas(data.message || 'No se pudo cancelar la cita.', resCancel.ok ? 'success' : 'error');
+        cargarMisCitas();
       });
     });
   } catch {
@@ -474,5 +455,43 @@ const cargarMisCitas = async () => {
   }
 };
 
+// 6. Regreso desde Stripe Checkout
+const abrirMisCitas = () => document.querySelector('[data-target="tabMisCitas"]').click();
+
+const procesarRegresoDePago = async () => {
+  const params = new URLSearchParams(window.location.search);
+  const resultado = params.get('pago');
+  const sessionId = params.get('session_id');
+  if (!resultado || !sessionId) return;
+  // Quita los parámetros para que recargar la página no repita la acción
+  window.history.replaceState({}, '', window.location.pathname);
+
+  abrirMisCitas();
+  try {
+    if (resultado === 'exito') {
+      const res = await fetch(`${API_BASE_URL}/pagos/checkout/${encodeURIComponent(sessionId)}`, { headers: authHeaders });
+      const data = await res.json();
+      const confirmado = ['confirmado', 'ya_procesado'].includes(data.estado);
+      mostrarEnMisCitas(data.message || 'Estamos revisando tu pago.', confirmado ? 'success' : 'error');
+      const conversion = JSON.parse(sessionStorage.getItem('barberia_pago') || 'null');
+      if (confirmado && conversion) {
+        track('reserva_confirmada', { ...conversion, metodo_pago: 'linea', currency: 'MXN' });
+      }
+      sessionStorage.removeItem('barberia_pago');
+    } else {
+      const res = await fetch(`${API_BASE_URL}/pagos/checkout/${encodeURIComponent(sessionId)}/cancelar`, {
+        method: 'POST',
+        headers: authHeaders
+      });
+      const data = await res.json();
+      mostrarEnMisCitas(data.message || 'El pago se canceló.', 'success');
+    }
+  } catch {
+    mostrarEnMisCitas('No pudimos comprobar tu pago. Revisa tus citas en unos minutos.', 'error');
+  }
+  cargarMisCitas();
+};
+
 cargarCatalogo();
 actualizarResumen();
+procesarRegresoDePago();

@@ -49,3 +49,16 @@ export const esFechaValida = (fechaISO) => {
 };
 
 export { DIAS };
+
+/** Rango (inclusive) de la semana lunes-domingo o del mes que contiene la fecha. */
+export const rangoPeriodo = (fechaISO, periodo) => {
+  if (periodo === 'mes') {
+    const [y, m] = fechaISO.split('-').map(Number);
+    const ultimo = new Date(Date.UTC(y, m, 0)).getUTCDate();
+    const mm = String(m).padStart(2, '0');
+    return { desde: `${y}-${mm}-01`, hasta: `${y}-${mm}-${String(ultimo).padStart(2, '0')}` };
+  }
+  const dia = diaSemanaDe(fechaISO); // 0 = domingo
+  const desde = sumarDias(fechaISO, dia === 0 ? -6 : 1 - dia);
+  return { desde, hasta: sumarDias(desde, 6) };
+};

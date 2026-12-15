@@ -94,8 +94,8 @@
                 <div class="option-subtitle">Reserva ahora y paga directamente en sucursal al terminar tu corte.</div>
               </button>
               <button type="button" class="option-card" data-payment="linea">
-                <div class="option-title">Pagar en línea</div>
-                <div class="option-subtitle">Pago seguro con tarjeta desde la página y confirmación inmediata.</div>
+                <div class="option-title">Pagar con tarjeta</div>
+                <div class="option-subtitle" id="pagoLineaTexto">Pago seguro en la página de Stripe. Tu cita queda confirmada al instante.</div>
               </button>
             </div>
             <label class="sr-only" for="notasInput">Notas para tu barbero</label>
@@ -137,32 +137,10 @@
 
     <!-- PESTAÑA 2: HISTORIAL DE CITAS -->
     <section id="tabMisCitas" class="tab-panel">
+      <div id="misCitasAlert" class="alert" role="status"></div>
       <div id="misCitasList" class="appointments-list"></div>
     </section>
   </main>
-
-  <!-- Modal de Pago en Línea (Checkout Sandbox) -->
-  <div id="paymentModal" class="modal-backdrop" role="dialog" aria-modal="true">
-    <div class="modal-box">
-      <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
-        <h2 style="font-size: 1.15rem; font-weight: 500;">Pago en línea</h2>
-        <button type="button" id="closePaymentModal" aria-label="Cerrar" style="background:none;border:none;color:#9ca3af;font-size:1.5rem;cursor:pointer;">&times;</button>
-      </div>
-      <p style="font-size: 0.85rem; color: #9ca3af; margin-bottom: 1rem;">
-        Total a cobrar: <strong id="modalPayAmount" style="color: #fff;">$0.00 MXN</strong>
-      </p>
-      <div id="payModalAlert" class="alert" role="alert"></div>
-      <form id="onlinePayForm" novalidate>
-        <input type="text" id="cardHolder" class="card-field" placeholder="Nombre del titular" autocomplete="cc-name" required />
-        <input type="text" id="cardNumber" class="card-field" placeholder="0000 0000 0000 0000 (16 dígitos)" inputmode="numeric" maxlength="19" autocomplete="cc-number" required />
-        <div class="card-row">
-          <input type="text" id="cardExpiry" class="card-field" placeholder="MM/AA" inputmode="numeric" maxlength="5" autocomplete="cc-exp" required />
-          <input type="password" id="cardCvv" class="card-field" placeholder="CVV (3 dígitos)" inputmode="numeric" maxlength="3" autocomplete="cc-csc" required />
-        </div>
-        <button type="submit" class="btn-confirm" style="margin-top: 0.4rem;">Pagar y confirmar cita</button>
-      </form>
-    </div>
-  </div>
 
   <script type="module" src="../js/consent.js"></script>
   <script type="module" src="../js/cliente.js"></script>

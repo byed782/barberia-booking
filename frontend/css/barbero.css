@@ -1,0 +1,160 @@
+/* Panel del barbero. Se apoya en cliente.css (barra, pestañas, alertas, insignias). */
+:root {
+  --neon: #e8c38a;
+  --efectivo: #8fb996;   /* verde billete: 8.8:1 sobre la superficie */
+  --tarjeta: #e8c38a;    /* ámbar de la marca */
+  --f-display: 'Barlow Condensed', 'Arial Narrow', sans-serif;
+}
+
+[hidden] { display: none !important; }
+
+/* ---------- Alta de cuenta de cobro ---------- */
+.alta-cobros {
+  max-width: 40rem;
+  margin: 1rem auto 3rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: clamp(1.5rem, 5vw, 2.5rem);
+}
+.alta-cobros h1 { font: 600 clamp(2rem, 6vw, 2.6rem)/1.05 var(--f-display); margin-bottom: 0.75rem; }
+.alta-cobros > p { color: var(--text-secondary); line-height: 1.55; }
+.alta-pasos { margin: 1.5rem 0; padding-left: 1.25rem; display: grid; gap: 0.9rem; line-height: 1.5; color: #d4d4d8; }
+.alta-pasos strong { color: var(--text-primary); }
+.alta-nota { margin-top: 0.9rem; font-size: 0.88rem; color: var(--text-secondary); }
+
+.aviso {
+  margin-bottom: 1.25rem;
+  padding: 0.9rem 1.1rem;
+  border-radius: 12px;
+  border: 1px solid rgba(232, 195, 138, 0.35);
+  background: rgba(232, 195, 138, 0.08);
+  color: #f3e3c7;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+.aviso button { margin-left: 0.4rem; }
+
+/* ---------- Navegación por días / periodos ---------- */
+.navegador { display: flex; align-items: center; justify-content: space-between; gap: 0.75rem; margin-bottom: 0.5rem; }
+.navegador-centro { display: flex; flex-direction: column; align-items: center; gap: 0.35rem; }
+.navegador h2, .periodo-titulo { font: 600 clamp(1.7rem, 5vw, 2.2rem)/1 var(--f-display); text-align: center; }
+.nav-flecha {
+  width: 44px;
+  height: 44px;
+  flex: none;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--text-primary);
+  font-size: 1.5rem;
+  line-height: 1;
+  cursor: pointer;
+}
+.nav-flecha:hover { border-color: rgba(255, 255, 255, 0.3); }
+.fecha-compacta { width: auto; padding: 0.35rem 0.6rem; font-size: 0.85rem; }
+.resumen-dia { text-align: center; color: var(--text-secondary); font-size: 0.92rem; margin-bottom: 1.5rem; }
+.resumen-dia strong { color: var(--text-primary); }
+
+/* ---------- Agenda ---------- */
+.agenda { list-style: none; padding: 0; display: grid; gap: 0.75rem; }
+.cita {
+  display: grid;
+  grid-template-columns: 4.5rem 1fr;
+  gap: 1rem;
+  padding: 1rem 1.1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+}
+.cita.cerrada { opacity: 0.62; }
+.cita-hora { font: 600 1.6rem/1 var(--f-display); }
+.cita-hora small { display: block; font: 400 0.78rem/1.4 var(--f-texto, Inter, sans-serif); color: var(--text-secondary); margin-top: 0.3rem; }
+.cita-cliente { font-weight: 600; font-size: 1rem; }
+.cita-servicio { color: var(--text-secondary); font-size: 0.9rem; margin-top: 0.15rem; }
+.cita-notas { margin-top: 0.55rem; font-size: 0.88rem; color: #d4d4d8; border-left: 2px solid var(--border); padding-left: 0.6rem; }
+.cita-meta { display: flex; flex-wrap: wrap; align-items: center; gap: 0.5rem; margin-top: 0.65rem; }
+.cita-meta a { color: var(--text-primary); font-size: 0.88rem; text-underline-offset: 3px; }
+.etiqueta-pago { font-size: 0.78rem; font-weight: 600; padding: 0.25rem 0.6rem; border-radius: 999px; border: 1px solid currentColor; }
+.etiqueta-pago.tarjeta { color: var(--tarjeta); }
+.etiqueta-pago.efectivo { color: var(--efectivo); }
+.etiqueta-pago.por-cobrar { color: #f5b971; }
+.cita-acciones { display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.85rem; }
+.btn-accion {
+  min-height: 42px;
+  padding: 0 1rem;
+  border-radius: 10px;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text-primary);
+  font: 600 0.88rem/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.btn-accion.principal { background: var(--accent); color: var(--accent-text); border-color: var(--accent); }
+.btn-accion:disabled { opacity: 0.5; cursor: wait; }
+
+/* ---------- Ganancias ---------- */
+.ganancias-controles { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; }
+.navegador-compacto { flex: 1; max-width: 26rem; margin: 0; }
+.segmento { display: inline-flex; padding: 4px; border-radius: 999px; background: var(--surface); border: 1px solid var(--border); }
+.segmento-btn {
+  min-height: 38px;
+  padding: 0 1.1rem;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-secondary);
+  font: 600 0.88rem/1 inherit;
+  font-family: inherit;
+  cursor: pointer;
+}
+.segmento-btn.activo { background: var(--accent); color: var(--accent-text); }
+
+.total-periodo { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.4rem 1rem; margin-bottom: 1.25rem; }
+.total-etiqueta { color: var(--text-secondary); width: 100%; font-size: 0.92rem; }
+.total-monto { font: 600 clamp(3.2rem, 13vw, 5rem)/0.95 var(--f-display); color: var(--neon); font-variant-numeric: tabular-nums; }
+.total-sub { color: var(--text-secondary); font-size: 0.92rem; }
+
+.metodos { display: grid; grid-template-columns: 1fr 1fr; gap: 0.75rem; }
+.metodo { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 1rem 1.1rem; }
+.metodo h3 { font-size: 0.9rem; font-weight: 500; color: var(--text-secondary); }
+.metodo:first-child h3::before, .metodo:last-child h3::before { content: ''; display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.45rem; }
+.metodo:first-child h3::before { background: var(--efectivo); }
+.metodo:last-child h3::before { background: var(--tarjeta); }
+.metodo-monto { font: 600 2rem/1.1 var(--f-display); margin-top: 0.3rem; font-variant-numeric: tabular-nums; }
+.metodo-detalle { margin-top: 0.35rem; font-size: 0.82rem; color: var(--text-secondary); line-height: 1.45; }
+.por-cobrar { margin: 1rem 0 0; font-size: 0.9rem; color: #f5b971; }
+.por-cobrar:empty { display: none; }
+
+.subtitulo { margin: 2rem 0 0.6rem; font: 600 1.4rem/1 var(--f-display); }
+.leyenda { display: flex; gap: 1rem; font-size: 0.82rem; color: var(--text-secondary); margin-bottom: 0.75rem; }
+.punto { display: inline-block; width: 8px; height: 8px; border-radius: 50%; margin-right: 0.4rem; }
+.punto-efectivo { background: var(--efectivo); }
+.punto-tarjeta { background: var(--tarjeta); }
+.dias { list-style: none; padding: 0; display: grid; gap: 0.55rem; }
+.dia { display: grid; grid-template-columns: 5.5rem 1fr 5.5rem; align-items: center; gap: 0.75rem; font-size: 0.88rem; }
+.dia-nombre { color: var(--text-secondary); }
+.dia-monto { text-align: right; font-variant-numeric: tabular-nums; }
+.barra { display: flex; height: 10px; border-radius: 999px; background: rgba(255, 255, 255, 0.05); overflow: hidden; gap: 2px; }
+.barra span:first-child { background: var(--efectivo); }
+.barra span:last-child { background: var(--tarjeta); }
+.dias-vacio { color: var(--text-secondary); font-size: 0.9rem; }
+
+/* ---------- Cuenta de cobro ---------- */
+.cuenta-titulo { font: 600 1.6rem/1.1 var(--f-display); margin-bottom: 1rem; }
+.cuenta-datos { display: grid; gap: 0.6rem; margin-bottom: 1rem; }
+.cuenta-datos div { display: flex; justify-content: space-between; gap: 1rem; border-bottom: 1px solid var(--border); padding-bottom: 0.6rem; }
+.cuenta-datos dt { color: var(--text-secondary); }
+.cuenta-datos dd { margin: 0; font-weight: 600; text-align: right; }
+.cuenta-acciones { display: flex; flex-wrap: wrap; gap: 0.75rem; margin-top: 1.25rem; align-items: center; }
+.cuenta-acciones .btn-confirm { width: auto; padding: 0 1.4rem; }
+
+@media (max-width: 520px) {
+  .metodos { grid-template-columns: 1fr; }
+  .cita { grid-template-columns: 1fr; gap: 0.5rem; }
+  .cita-hora small { display: inline; margin-left: 0.4rem; }
+  .dia { grid-template-columns: 4.2rem 1fr 4.8rem; }
+  .ganancias-controles { flex-direction: column; align-items: stretch; }
+  .segmento { align-self: center; }
+}

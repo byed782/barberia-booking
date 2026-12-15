@@ -26,6 +26,15 @@ export const errorHandler = (err, req, res, _next) => {
     return res.status(400).json({ message: 'JSON inválido.' });
   }
 
+  // Errores de Stripe: el detalle va al log, al usuario un mensaje claro
+  if (typeof err?.type === 'string' && err.type.startsWith('Stripe')) {
+    console.error(`[stripe] ${req.method} ${req.originalUrl}: ${err.type} ${err.code || ''} ${err.message}`);
+    if (err.type === 'StripeCardError') return res.status(402).json({ message: err.message });
+    return res.status(502).json({
+      message: 'No pudimos conectar con el procesador de pagos. Intenta de nuevo en unos minutos.'
+    });
+  }
+
   if (err?.message === 'CORS_NO_PERMITIDO') {
     return res.status(403).json({ message: 'Origen no autorizado.' });
   }
